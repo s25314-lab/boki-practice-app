@@ -1976,3 +1976,39 @@ body {
   line-height: 1.65;
   color: #475569;
 }
+/* =========================================================================
+   スマホ専用（768px以下）問題ジャンプ位置・表示ズレ完全防止設定
+   （※パソコン版 769px以上 とは完全に分離しています）
+   ========================================================================= */
+@media screen and (max-width: 768px) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* スマホで問題切り替え・ジャンプした際に、問題ボックスが画面上部にピタリと収まるようにする */
+  .question-box,
+  #q1Main,
+  #q2Main,
+  #q3Main,
+  #b2q1Main,
+  #b2q2Main,
+  #b2q3Main,
+  #b2q4Main,
+  #b2q5Main {
+    scroll-margin-top: 12px !important;
+  }
+
+  /* スマホでプルダウン（問題番号選択）を大きく押しやすくし、横はみ出しを防ぐ */
+  .q3-controls,
+  .controls-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .q3-select,
+  select {
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 16px !important; /* iPhone Safariの自動ズーム（画面ズレの原因）を防止 */
+  }
+}
