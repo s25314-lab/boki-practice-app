@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日商簿記2級 総合演習メニュー（商業簿記・工業簿記）</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+  .boki2-header {
+      background: linear-gradient(135deg, #059669 0%, #10b981 60%, #34d399 100%) !important;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25) !important;
+    }
+    .boki2-stat-val { color: #059669 !important; }
+    .course-card.b2-q1 { border-top-color: #2563eb; }
+    .course-card.b2-q2 { border-top-color: #0d9488; }
+    .course-card.b2-q3 { border-top-color: #7c3aed; }
+    .course-card.b2-q4 { border-top-color: #db2777; }
+    .course-card.b2-q5 { border-top-color: #ea580c; }
+    .badge-b2-q1 { background: #dbeafe; color: #1e40af; }
+    .badge-b2-q2 { background: #ccfbf1; color: #0f766e; }
+    .badge-b2-q3 { background: #ede9fe; color: #5b21b6; }
+    .badge-b2-q4 { background: #fce7f3; color: #9d174d; }
+    .badge-b2-q5 { background: #ffedd5; color: #9a3412; }
+
+    /* チェック問題セクション用アクセント */
+    .checked-section {
+      margin-top: 28px;
+    }
+    .checked-count-badge {
+      background: #fef3c7 !important;
+      color: #b45309 !important;
+    }
+    .btn-checked-sm {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+    .btn-checked-sm:hover:not(:disabled) {
+      background: #d97706;
+    }
+  </style>
+
+</head>
+<body>
+  <div class="container home-container">
+    <div class="top-nav">
+      <a href="index.html" class="btn-back-home">← 級選択トップへ戻る</a>
+      <a href="boki3.html" class="btn-outline-link">日商簿記3級コースへ切替 →</a>
+    </div>
+
+    <header class="app-header boki2-header">
+      <div class="hero-tag">NISSHO BOKI LEVEL 2 - FULL EXAM COURSE</div>
+      <h1>日商簿記2級 総合演習サイト</h1>
+      <p class="subtitle">本試験と同じ第1問〜第5問（商業簿記・工業簿記）のネット試験対応・実践トレーニング</p>
+    </header>
+
+    <!-- ダッシュボード（クリックで該当セクションへ移動） -->
+    <section class="home-stats-bar">
+      <div class="home-stat-item" id="jumpB2Courses" style="cursor:pointer;">
+        <span class="home-stat-label">2級 収録問題数</span>
+        <span class="home-stat-value boki2-stat-val" id="b2TotalCount">読込中...</span>
+      </div>
+      <div class="home-stat-item" id="jumpB2Review" style="cursor:pointer;">
+        <span class="home-stat-label">2級 復習リスト（要復習）</span>
+        <span class="home-stat-value" id="b2ReviewTotal" style="color:#dc2626;">0 問</span>
+      </div>
+      <div class="home-stat-item" id="jumpB2Checked" style="cursor:pointer;">
+        <span class="home-stat-label">2級 チェック済み問題</span>
+        <span class="home-stat-value" id="b2CheckedTotal" style="color:#d97706;">0 問</span>
+      </div>
+    </section>
+
+    <!-- 商業簿記（第1問・第2問・第3問） -->
+    <section class="course-section" id="b2CommSection">
+      <div class="section-title-row">
+        <h2>【商業簿記】第1問〜第3問 実践演習</h2>
+      </div>
+
+      <div class="course-grid">
+        <a href="boki2_q1.html" class="course-card b2-q1">
+          <div>
+            <span class="course-badge badge-b2-q1">第1問（配点20点）</span>
+            <h3>商業簿記 仕訳演習（ランダム5問）</h3>
+            <p>外貨建取引・リース取引・有価証券・税効果会計・固定資産の圧縮記帳や割賦・収益認識など本番形式の5問セット。</p>
+          </div>
+          <div class="course-footer">
+            <span class="q-count" id="b2Q1CountLabel">全 25 問収録</span>
+            <span class="start-arrow">第1問を始める →</span>
+          </div>
+        </a>
+
+        <a href="boki2_q2.html" class="course-card b2-q2">
+          <div>
+            <span class="course-badge badge-b2-q2">第2問（配点20点）</span>
+            <h3>連結会計・株主資本・個別論点</h3>
+            <p>連結精算表（成果連結・アップ/ダウンストリーム）、株主資本等変動計算書、銀行勘定調整表、有価証券明細表の全枠記入。</p>
+          </div>
+          <div class="course-footer">
+            <span class="q-count" id="b2Q2CountLabel">全 4 問収録</span>
+            <span class="start-arrow" style="color:#0d9488;">第2問を始める →</span>
+          </div>
+        </a>
+
+        <a href="boki2_q3.html" class="course-card b2-q3">
+          <div>
+            <span class="course-badge badge-b2-q3">第3問（配点20点）</span>
+            <h3>決算書作成（損益計算書・貸借対照表・精算表）</h3>
+            <p>製造業の財務諸表、本支店合併P/L・B/S、税効果・退職給付・満期保有目的債券を含む本番レベルの総合決算問題。</p>
+          </div>
+          <div class="course-footer">
+            <span class="q-count" id="b2Q3CountLabel">全 3 問収録</span>
+            <span class="start-arrow" style="color:#7c3aed;">第3問を始める →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 工業簿記（第4問・第5問） -->
+    <section class="course-section" id="b2IndSection">
+      <div class="section-title-row">
+        <h2>【工業簿記】第4問〜第5問 実践演習</h2>
+      </div>
+
+      <div class="exam-part-grid">
+        <a href="boki2_q4.html" class="course-card b2-q4">
+          <div>
+            <span class="course-badge badge-b2-q4">第4問(1)（配点12点）</span>
+            <h3>工業簿記 仕訳・勘定連絡（ランダム3問）</h3>
+            <p>材料費・労務費の予定消費、製造間接費の予定配賦・差異分析、本社工場会計、個別原価計算の仕訳を本番形式で演習。</p>
+          </div>
+          <div class="course-footer">
+            <span class="q-count" id="b2Q4CountLabel">全 20 問収録</span>
+            <span class="start-arrow" style="color:#db2777;">第4問を始める →</span>
+          </div>
+        </a>
+
+        <a href="boki2_q5.html" class="course-card b2-q5">
+          <div>
+            <span class="course-badge badge-b2-q5">第4問(2)・第5問（配点28点）</span>
+            <h3>総合原価計算・標準原価・CVP分析</h3>
+            <p>先入先出法・平均法による月末仕掛品原価、シュラッター図の差異分析、直接原価計算と損益分岐点（CVP）の全枠記入。</p>
+          </div>
+          <div class="course-footer">
+            <span class="q-count" id="b2Q5CountLabel">全 4 問収録</span>
+            <span class="start-arrow" style="color:#ea580c;">第5問を始める →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2級 苦手克服・復習リスト（第1問〜第5問別） -->
+    <section class="review-section" id="b2ReviewSection">
+      <div class="review-header-top">
+        <div>
+          <h2>2級 苦手克服・復習リスト（第1問〜第5問別）</h2>
+          <p class="review-desc">間違えた問題は自動で保存されます。正解すると復習リストから解除されます。</p>
+        </div>
+        <button type="button" id="b2ResetAllBtn" class="btn-reset">2級の復習履歴をリセット</button>
+      </div>
+
+      <div class="review-split-grid">
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q1">第1問（商業仕訳）</span>
+            <span class="review-count-badge" id="b2Q1WrongCnt">0 問</span>
+          </div>
+          <p class="review-box-text">間違えた商業簿記の仕訳問題だけを解きなおします。</p>
+          <button type="button" id="btnB2Q1Review" class="btn-review-sm" disabled>第1問を復習する</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q2">第2問（連結・個別）</span>
+            <span class="review-count-badge" id="b2Q2WrongCnt">0 問</span>
+          </div>
+          <p class="review-box-text">間違えた連結精算表・株主資本・銀行勘定を復習します。</p>
+          <button type="button" id="btnB2Q2Review" class="btn-review-sm" disabled>第2問を復習する</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q3">第3問（財務諸表）</span>
+            <span class="review-count-badge" id="b2Q3WrongCnt">0 問</span>
+          </div>
+          <p class="review-box-text">間違えたP/L・B/S・精算表作成問題を復習します。</p>
+          <button type="button" id="btnB2Q3Review" class="btn-review-sm" disabled>第3問を復習する</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label badge-b2-q4">第4問（工業仕訳）</span>
+            <span class="review-count-badge" id="b2Q4WrongCnt">0 問</span>
+          </div>
+          <p class="review-box-text">間違えた工業簿記の仕訳問題だけを解きなおします。</p>
+          <button type="button" id="btnB2Q4Review" class="btn-review-sm" disabled>第4問を復習する</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label badge-b2-q5">第5問（原価・CVP）</span>
+            <span class="review-count-badge" id="b2Q5WrongCnt">0 問</span>
+          </div>
+          <p class="review-box-text">間違えた総合原価計算・直接原価・CVP分析を復習します。</p>
+          <button type="button" id="btnB2Q5Review" class="btn-review-sm" disabled>第5問を復習する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2級 チェック問題リスト（第1問〜第5問別） -->
+    <section class="review-section checked-section" id="b2CheckedSection">
+      <div class="review-header-top">
+        <div>
+          <h2>2級 チェック問題リスト（第1問〜第5問別）</h2>
+          <p class="review-desc">各問題画面でチェックを入れた問題だけを、第1問〜第5問の分野別にまとめて解きなおせます。</p>
+        </div>
+        <button type="button" id="b2ResetCheckedBtn" class="btn-reset">2級のチェックをすべて解除</button>
+      </div>
+
+      <div class="review-split-grid">
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q1">第1問（商業仕訳）</span>
+            <span class="review-count-badge checked-count-badge" id="b2Q1CheckedCnt">0 問</span>
+          </div>
+          <p class="review-box-text">チェックを入れた商業簿記の仕訳問題だけを解きます。</p>
+          <button type="button" id="btnB2Q1Checked" class="btn-review-sm btn-checked-sm" disabled>第1問のチェック問題を解く</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q2">第2問（連結・個別）</span>
+            <span class="review-count-badge checked-count-badge" id="b2Q2CheckedCnt">0 問</span>
+          </div>
+          <p class="review-box-text">チェックを入れた連結精算表・株主資本・銀行勘定を解きます。</p>
+          <button type="button" id="btnB2Q2Checked" class="btn-review-sm btn-checked-sm" disabled>第2問のチェック問題を解く</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label label-q3">第3問（財務諸表）</span>
+            <span class="review-count-badge checked-count-badge" id="b2Q3CheckedCnt">0 問</span>
+          </div>
+          <p class="review-box-text">チェックを入れたP/L・B/S・精算表作成問題を解きます。</p>
+          <button type="button" id="btnB2Q3Checked" class="btn-review-sm btn-checked-sm" disabled>第3問のチェック問題を解く</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label badge-b2-q4">第4問（工業仕訳）</span>
+            <span class="review-count-badge checked-count-badge" id="b2Q4CheckedCnt">0 問</span>
+          </div>
+          <p class="review-box-text">チェックを入れた工業簿記の仕訳問題だけを解きます。</p>
+          <button type="button" id="btnB2Q4Checked" class="btn-review-sm btn-checked-sm" disabled>第4問のチェック問題を解く</button>
+        </div>
+
+        <div class="review-box">
+          <div class="review-box-header">
+            <span class="review-part-label badge-b2-q5">第5問（原価・CVP）</span>
+            <span class="review-count-badge checked-count-badge" id="b2Q5CheckedCnt">0 問</span>
+          </div>
+          <p class="review-box-text">チェックを入れた総合原価計算・直接原価・CVP分析を解きます。</p>
+          <button type="button" id="btnB2Q5Checked" class="btn-review-sm btn-checked-sm" disabled>第5問のチェック問題を解く</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="boki2_q1_data.js"></script>
+  <script src="boki2_q2.js"></script>
+  <script src="boki2_q3.js"></script>
+  <script src="boki2_q4_data.js"></script>
+  <script src="boki2_q5.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const q1Len = (typeof BOKI2_Q1_QUESTIONS !== "undefined") ? BOKI2_Q1_QUESTIONS.length : 0;
+      const q2Len = (typeof BOKI2_Q2_QUESTIONS !== "undefined") ? BOKI2_Q2_QUESTIONS.length : 0;
+      const q3Len = (typeof BOKI2_Q3_QUESTIONS !== "undefined") ? BOKI2_Q3_QUESTIONS.length : 0;
+      const q4Len = (typeof BOKI2_Q4_QUESTIONS !== "undefined") ? BOKI2_Q4_QUESTIONS.length : 0;
+      const q5Len = (typeof BOKI2_Q5_QUESTIONS !== "undefined") ? BOKI2_Q5_QUESTIONS.length : 0;
+
+      document.getElementById("b2TotalCount").textContent = (q1Len + q2Len + q3Len + q4Len + q5Len) + " 問";
+      document.getElementById("b2Q1CountLabel").textContent = `全 ${q1Len} 問収録`;
+      document.getElementById("b2Q2CountLabel").textContent = `全 ${q2Len} 問収録`;
+      document.getElementById("b2Q3CountLabel").textContent = `全 ${q3Len} 問収録`;
+      document.getElementById("b2Q4CountLabel").textContent = `全 ${q4Len} 問収録`;
+      document.getElementById("b2Q5CountLabel").textContent = `全 ${q5Len} 問収録`;
+
+      function getArr(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
+      }
+
+      function refreshStats() {
+        const w1 = getArr("boki2_q1_wrong_ids");
+        const w2 = getArr("boki2_q2_wrong_ids");
+        const w3 = getArr("boki2_q3_wrong_ids");
+        const w4 = getArr("boki2_q4_wrong_ids");
+        const w5 = getArr("boki2_q5_wrong_ids");
+
+        const c1 = getArr("boki2_q1_checked_ids");
+        const c2 = getArr("boki2_q2_checked_ids");
+        const c3 = getArr("boki2_q3_checked_ids");
+        const c4 = getArr("boki2_q4_checked_ids");
+        const c5 = getArr("boki2_q5_checked_ids");
+
+        document.getElementById("b2ReviewTotal").textContent = (w1.length + w2.length + w3.length + w4.length + w5.length) + " 問";
+        document.getElementById("b2CheckedTotal").textContent = (c1.length + c2.length + c3.length + c4.length + c5.length) + " 問";
+
+        // 復習リスト
+        document.getElementById("b2Q1WrongCnt").textContent = w1.length + " 問";
+        document.getElementById("b2Q2WrongCnt").textContent = w2.length + " 問";
+        document.getElementById("b2Q3WrongCnt").textContent = w3.length + " 問";
+        document.getElementById("b2Q4WrongCnt").textContent = w4.length + " 問";
+        document.getElementById("b2Q5WrongCnt").textContent = w5.length + " 問";
+
+        document.getElementById("btnB2Q1Review").disabled = w1.length === 0;
+        document.getElementById("btnB2Q2Review").disabled = w2.length === 0;
+        document.getElementById("btnB2Q3Review").disabled = w3.length === 0;
+        document.getElementById("btnB2Q4Review").disabled = w4.length === 0;
+        document.getElementById("btnB2Q5Review").disabled = w5.length === 0;
+
+        // チェック問題リスト
+        document.getElementById("b2Q1CheckedCnt").textContent = c1.length + " 問";
+        document.getElementById("b2Q2CheckedCnt").textContent = c2.length + " 問";
+        document.getElementById("b2Q3CheckedCnt").textContent = c3.length + " 問";
+        document.getElementById("b2Q4CheckedCnt").textContent = c4.length + " 問";
+        document.getElementById("b2Q5CheckedCnt").textContent = c5.length + " 問";
+
+        document.getElementById("btnB2Q1Checked").disabled = c1.length === 0;
+        document.getElementById("btnB2Q2Checked").disabled = c2.length === 0;
+        document.getElementById("btnB2Q3Checked").disabled = c3.length === 0;
+        document.getElementById("btnB2Q4Checked").disabled = c4.length === 0;
+        document.getElementById("btnB2Q5Checked").disabled = c5.length === 0;
+      }
+
+      // 復習ボタン遷移
+      document.getElementById("btnB2Q1Review").onclick = () => location.href = "boki2_q1.html?mode=review";
+      document.getElementById("btnB2Q2Review").onclick = () => location.href = "boki2_q2.html?mode=review";
+      document.getElementById("btnB2Q3Review").onclick = () => location.href = "boki2_q3.html?mode=review";
+      document.getElementById("btnB2Q4Review").onclick = () => location.href = "boki2_q4.html?mode=review";
+      document.getElementById("btnB2Q5Review").onclick = () => location.href = "boki2_q5.html?mode=review";
+
+      // チェック問題ボタン遷移
+      document.getElementById("btnB2Q1Checked").onclick = () => location.href = "boki2_q1.html?mode=checked";
+      document.getElementById("btnB2Q2Checked").onclick = () => location.href = "boki2_q2.html?mode=checked";
+      document.getElementById("btnB2Q3Checked").onclick = () => location.href = "boki2_q3.html?mode=checked";
+      document.getElementById("btnB2Q4Checked").onclick = () => location.href = "boki2_q4.html?mode=checked";
+      document.getElementById("btnB2Q5Checked").onclick = () => location.href = "boki2_q5.html?mode=checked";
+
+      // 復習リセット
+      document.getElementById("b2ResetAllBtn").onclick = () => {
+        if (!confirm("日商簿記2級の復習履歴をすべてリセットしますか？")) return;
+        ["boki2_q1_wrong_ids", "boki2_q2_wrong_ids", "boki2_q3_wrong_ids", "boki2_q4_wrong_ids", "boki2_q5_wrong_ids"].forEach(k => localStorage.removeItem(k));
+        refreshStats();
+      };
+
+      // チェック一括解除
+      document.getElementById("b2ResetCheckedBtn").onclick = () => {
+        if (!confirm("日商簿記2級のチェック済み問題をすべて解除しますか？")) return;
+        ["boki2_q1_checked_ids", "boki2_q2_checked_ids", "boki2_q3_checked_ids", "boki2_q4_checked_ids", "boki2_q5_checked_ids"].forEach(k => localStorage.removeItem(k));
+        refreshStats();
+      };
+
+      // 最下部のチェックリストまで画面上端へ正確にスクロールさせるための余白確保
+      const bottomSpacer = document.createElement("div");
+      bottomSpacer.style.height = "65vh";
+      bottomSpacer.style.pointerEvents = "none";
+      document.body.appendChild(bottomSpacer);
+
+      function jumpToSection(targetEl) {
+        if (!targetEl) return;
+        const offset = window.innerWidth <= 768 ? 16 : 24;
+        const targetY = window.scrollY + targetEl.getBoundingClientRect().top - offset;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: "instant" });
+      }
+
+      document.getElementById("jumpB2Courses").onclick = () => jumpToSection(document.getElementById("b2CommSection"));
+      document.getElementById("jumpB2Review").onclick = () => jumpToSection(document.getElementById("b2ReviewSection"));
+      document.getElementById("jumpB2Checked").onclick = () => jumpToSection(document.getElementById("b2CheckedSection"));
+
+      refreshStats();
+    });
+  </script>
+</body>
+</html>
