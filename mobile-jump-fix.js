@@ -1,66 +1,108 @@
 /* =========================================================================
-   スマホ専用（画面幅 768px以下）問題番号ジャンプ補正スクリプト
-   ※パソコン（769px以上）では一切動作しないため、PC版の挙動は100%維持されます。
+   スマホ専用（画面幅 768px以下）大問ボックス座標基準ジャンプスクリプト
+   ※パソコン（769px以上）では一切動作しないため、PC版の設定とは絶対に混ざりません。
    ========================================================================= */
 (function () {
-  function isMobileDevice() {
+  // 1. スマホ判定（一般的なスマホ画面幅 375px〜430px を含む 768px以下）
+  function isMobileView() {
     return window.innerWidth <= 768;
   }
 
-  function scrollToQuestionBoxOnMobile() {
-    // パソコン幅の場合は何もしない（PCとスマホの設定を完全分離）
-    if (!isMobileDevice()) return;
+  // 2. 大問のボックスを探して、その実際の座標を目印に移動する関数
+  function jumpToTargetSectionBox(clickedElement) {
+    // パソコン幅の場合は何もしない（PC版の挙動を100%保護）
+    if (!isMobileView()) return;
 
-    // 移動先となる問題文のボックスを取得
-    const target =
-      document.querySelector(".question-box") ||
-      document.querySelector("main") ||
-      document.querySelector(".container");
+    let targetBox = null;
 
-    if (!target) return;
+    // クリックされたボタンやリンクに飛び先（#id や data-target）が指定されている場合はそれを優先
+    if (clickedElement) {
+      const href = clickedElement.getAttribute("href");
+      const dataTarget = clickedElement.getAttribute("data-target");
+      const selector = (href && href.startsWith("#") && href.length > 1) ? href : dataTarget;
 
-    // 画面描画が完了した直後に、一般的なスマホ画面（375px〜430px）で見やすい位置へ移動
+      if (selector) {
+        const linkedEl = document.querySelector(selector);
+        if (linkedEl) {
+          // 飛び先要素自身、またはそれを含む大問ボックスを取得
+          targetBox = linkedEl.closest(".question-box, .part-section, .menu-card, section") || linkedEl;
+        }
+      }
+    }
+
+    // 特定のID指定がない場合（問題番号プルダウン変更やシャッフル時など）は、現在表示中の大問ボックスを目印にする
+    if (!targetBox) {
+      const candidates = document.querySelectorAll(
+        ".question-box, #q1Main, #q2Main, #q3Main, #b2q1Main, #b2q2Main, #b2q3Main, #b2q4Main, #b2q5Main"
+      );
+      for (let i = 0; i < candidates.length; i++) {
+        // hiddenクラスが付いておらず、画面上に表示されている大問ボックスを採用
+        if (!candidates[i].classList.contains("hidden") && candidates[i].offsetHeight > 0) {
+          targetBox = candidates[i];
+          break;
+        }
+      }
+    }
+
+    if (!targetBox) return;
+
+    // 画面の描画・高さ計算が完了した直後に大問ボックスの座標を取得して移動
     requestAnimationFrame(function () {
       setTimeout(function () {
-        const rect = target.getBoundingClientRect();
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        const mobileTopMargin = 12; // スマホ画面上端からの余白(px)
+        // 大問ボックスのページ最上部からの絶対Y座標を計算
+        const boxRect = targetBox.getBoundingClientRect();
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const boxAbsoluteTop = boxRect.top + currentScrollY;
+
+        // スマホ画面の上端に大問ボックスがピタッと収まる余白（12px）を引いた座標へ移動
+        const mobileTopOffset = 12;
+        const destinationY = Math.max(0, boxAbsoluteTop - mobileTopOffset);
 
         window.scrollTo({
-          top: Math.max(0, rect.top + scrollTop - mobileTopMargin),
+          top: destinationY,
           behavior: "smooth"
         });
-      }, 60);
+      }, 80);
     });
   }
 
-  // ページ読み込み後、問題番号プルダウン（select）や問題ジャンプボタンの操作を監視
+  // 3. スマホ操作時のイベント監視
   document.addEventListener("DOMContentLoaded", function () {
-    // 1. 問題番号プルダウン（例: q2QuestionSelect, b2q3QuestionSelect など）の変更時
+    // 問題番号プルダウン（select）を変更したとき
     document.addEventListener("change", function (e) {
-      if (!isMobileDevice()) return;
+      if (!isMobileView()) return;
       if (e.target && e.target.tagName === "SELECT") {
-        scrollToQuestionBoxOnMobile();
+        jumpToTargetSectionBox(e.target);
       }
     });
 
-    // 2. 問題番号ボタンや目次リンク（#q- や data-q-index など）のクリック時
+    // 問題数ボタン・目次リンク・シャッフルボタンなどをタップしたとき
     document.addEventListener("click", function (e) {
-      if (!isMobileDevice()) return;
-      const btn = e.target.closest("button, a");
-      if (!btn) return;
+      if (!isMobileView()) return;
+      const trigger = e.target.closest("button, a");
+      if (!trigger) return;
 
-      const id = btn.id || "";
-      const href = btn.getAttribute("href") || "";
+      const id = trigger.id || "";
+      const href = trigger.getAttribute("href") || "";
+      const hasDataTarget = trigger.hasAttribute("data-target");
 
-      // シャッフルボタン・チェック問題切り替え・ページ内問題リンクに反応
       if (
+        href.startsWith("#") ||
+        hasDataTarget ||
         id.includes("Shuffle") ||
         id.includes("ToggleChecked") ||
-        href.startsWith("#q")
+        id.includes("Next")
       ) {
-        scrollToQuestionBoxOnMobile();
+        jumpToTargetSectionBox(trigger);
       }
     });
+
+    // 別ページから「boki3.html#part2」のようにハッシュ付きURLで飛んできた場合の初期座標補正
+    if (isMobileView() && window.location.hash) {
+      const initialTarget = document.querySelector(window.location.hash);
+      if (initialTarget) {
+        jumpToTargetSectionBox(null);
+      }
+    }
   });
 })();
