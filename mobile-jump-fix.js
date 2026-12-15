@@ -1,108 +1,94 @@
 /* =========================================================================
-   スマホ専用（画面幅 768px以下）大問ボックス座標基準ジャンプスクリプト
-   ※パソコン（769px以上）では一切動作しないため、PC版の設定とは絶対に混ざりません。
+   スマホ専用（画面幅 768px以下）日商簿記3級メニュー（boki3.html）ジャンプ補正
+   ※2級（boki2.html）およびパソコン版（769px以上）には一切干渉しません。
    ========================================================================= */
 (function () {
-  // 1. スマホ判定（一般的なスマホ画面幅 375px〜430px を含む 768px以下）
   function isMobileView() {
     return window.innerWidth <= 768;
   }
 
-  // 2. 大問のボックスを探して、その実際の座標を目印に移動する関数
-  function jumpToTargetSectionBox(clickedElement) {
-    // パソコン幅の場合は何もしない（PC版の挙動を100%保護）
+  // 指定したキーワードを含む見出し・枠（大問ボックス）を探して座標へ移動する
+  function scrollToSectionByKeywords(keywords) {
     if (!isMobileView()) return;
 
+    // ページ内の見出しやセクションタイトルを上から順に検索（上部バッジ自体は除外）
+    const headings = document.querySelectorAll("h2, h3, .section-title, .part-title, .card-title");
     let targetBox = null;
 
-    // クリックされたボタンやリンクに飛び先（#id や data-target）が指定されている場合はそれを優先
-    if (clickedElement) {
-      const href = clickedElement.getAttribute("href");
-      const dataTarget = clickedElement.getAttribute("data-target");
-      const selector = (href && href.startsWith("#") && href.length > 1) ? href : dataTarget;
+    for (let i = 0; i < headings.length; i++) {
+      const el = headings[i];
+      // ページ最上部のヘッダー・統計バー内は除外
+      if (el.closest("header, .app-header, .stats-bar, .hero-stats")) continue;
 
-      if (selector) {
-        const linkedEl = document.querySelector(selector);
-        if (linkedEl) {
-          // 飛び先要素自身、またはそれを含む大問ボックスを取得
-          targetBox = linkedEl.closest(".question-box, .part-section, .menu-card, section") || linkedEl;
-        }
-      }
-    }
+      const text = (el.textContent || "").replace(/\s+/g, "");
+      const matched = keywords.some(function (kw) {
+        return text.includes(kw);
+      });
 
-    // 特定のID指定がない場合（問題番号プルダウン変更やシャッフル時など）は、現在表示中の大問ボックスを目印にする
-    if (!targetBox) {
-      const candidates = document.querySelectorAll(
-        ".question-box, #q1Main, #q2Main, #q3Main, #b2q1Main, #b2q2Main, #b2q3Main, #b2q4Main, #b2q5Main"
-      );
-      for (let i = 0; i < candidates.length; i++) {
-        // hiddenクラスが付いておらず、画面上に表示されている大問ボックスを採用
-        if (!candidates[i].classList.contains("hidden") && candidates[i].offsetHeight > 0) {
-          targetBox = candidates[i];
-          break;
-        }
+      if (matched) {
+        // 見出しを囲む大問の枠（section / divカード）を取得
+        targetBox = el.closest("section, .menu-section, .part-section, .card, .category-box") || el;
+        break;
       }
     }
 
     if (!targetBox) return;
 
-    // 画面の描画・高さ計算が完了した直後に大問ボックスの座標を取得して移動
-    requestAnimationFrame(function () {
-      setTimeout(function () {
-        // 大問ボックスのページ最上部からの絶対Y座標を計算
-        const boxRect = targetBox.getBoundingClientRect();
-        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const boxAbsoluteTop = boxRect.top + currentScrollY;
+    const rect = targetBox.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const mobileTopMargin = 14; // スマホ画面上端からの余白(px)
 
-        // スマホ画面の上端に大問ボックスがピタッと収まる余白（12px）を引いた座標へ移動
-        const mobileTopOffset = 12;
-        const destinationY = Math.max(0, boxAbsoluteTop - mobileTopOffset);
-
-        window.scrollTo({
-          top: destinationY,
-          behavior: "smooth"
-        });
-      }, 80);
+    window.scrollTo({
+      top: Math.max(0, rect.top + scrollTop - mobileTopMargin),
+      behavior: "smooth"
     });
   }
 
-  // 3. スマホ操作時のイベント監視
   document.addEventListener("DOMContentLoaded", function () {
-    // 問題番号プルダウン（select）を変更したとき
-    document.addEventListener("change", function (e) {
-      if (!isMobileView()) return;
-      if (e.target && e.target.tagName === "SELECT") {
-        jumpToTargetSectionBox(e.target);
-      }
-    });
+    // 2級ページ（boki2）では一切動作させない
+    const path = window.location.pathname;
+    if (path.includes("boki2")) return;
 
-    // 問題数ボタン・目次リンク・シャッフルボタンなどをタップしたとき
-    document.addEventListener("click", function (e) {
-      if (!isMobileView()) return;
-      const trigger = e.target.closest("button, a");
-      if (!trigger) return;
+    // 3級メニュー画面（boki3.html）の上部「収録数・問題数」バッジへのクリック設定
+    if (path.includes("boki3") || document.title.includes("3級")) {
+      const topBadges = document.querySelectorAll(
+        "header a, header button, header .stat-item, header .stat-box, .stats-bar span, .stats-bar a, .stats-bar div, .hero-stats > div, .hero-stats > a"
+      );
 
-      const id = trigger.id || "";
-      const href = trigger.getAttribute("href") || "";
-      const hasDataTarget = trigger.hasAttribute("data-target");
+      topBadges.forEach(function (badge) {
+        const label = (badge.textContent || "").replace(/\s+/g, "");
 
-      if (
-        href.startsWith("#") ||
-        hasDataTarget ||
-        id.includes("Shuffle") ||
-        id.includes("ToggleChecked") ||
-        id.includes("Next")
-      ) {
-        jumpToTargetSectionBox(trigger);
-      }
-    });
-
-    // 別ページから「boki3.html#part2」のようにハッシュ付きURLで飛んできた場合の初期座標補正
-    if (isMobileView() && window.location.hash) {
-      const initialTarget = document.querySelector(window.location.hash);
-      if (initialTarget) {
-        jumpToTargetSectionBox(null);
-      }
+        // 第1問（仕訳収録数）のバッジ
+        if (label.includes("第1問") || label.includes("第１問") || label.includes("仕訳収録")) {
+          badge.style.cursor = "pointer";
+          badge.addEventListener("click", function (e) {
+            if (!isMobileView()) return;
+            e.preventDefault();
+            e.stopPropagation();
+            scrollToSectionByKeywords(["難易度別", "第1問", "第１問"]);
+          });
+        }
+        // 第2問（実践問題の問題数）のバッジ
+        else if (label.includes("第2問") || label.includes("第２問") || label.includes("実践問題")) {
+          badge.style.cursor = "pointer";
+          badge.addEventListener("click", function (e) {
+            if (!isMobileView()) return;
+            e.preventDefault();
+            e.stopPropagation();
+            scrollToSectionByKeywords(["商品有高帳", "勘定記入", "第2問", "第２問"]);
+          });
+        }
+        // 第3問（決算書作成・精算表の問題数）のバッジ
+        else if (label.includes("第3問") || label.includes("第３問") || label.includes("決算")) {
+          badge.style.cursor = "pointer";
+          badge.addEventListener("click", function (e) {
+            if (!isMobileView()) return;
+            e.preventDefault();
+            e.stopPropagation();
+            scrollToSectionByKeywords(["8桁精算表", "決算書作成", "第3問", "第３問"]);
+          });
+        }
+      });
     }
   });
 })();
