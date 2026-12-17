@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日商簿記2級 第1問（商業簿記 仕訳演習）</title>
+  <link rel="stylesheet" href="common/style.css">
+  <style>
+    .hidden { display: none !important; }
+    .select-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 16px; gap: 10px; flex-wrap: wrap;
+    }
+    .check-toggle-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 0.92rem; color: #1e3a8a; cursor: pointer;
+    }
+    .check-toggle-label input { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; }
+    .picker-panel {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 16px; margin-bottom: 18px; max-height: 320px; overflow-y: auto;
+    }
+    .picker-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; gap: 8px; flex-wrap: wrap;
+    }
+    .picker-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 6px;
+      border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; cursor: pointer;
+    }
+    .summary-box {
+      background: #ffffff; border-radius: 16px; padding: 36px 24px;
+      text-align: center; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0;
+    }
+    .summary-score { font-size: 2.6rem; font-weight: 800; color: #2563eb; margin: 12px 0; }
+    .summary-rate {
+      display: inline-block; background: #eff6ff; color: #1e40af;
+      font-weight: 800; padding: 6px 16px; border-radius: 999px; margin-bottom: 20px;
+    }
+    .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="boki2.html" class="btn-back-home">← 2級メニューへ戻る</a>
+      <span class="current-mode-badge" id="modeBadge">2級 第1問 本番形式（5問セット）</span>
+    </div>
+
+    <header class="app-header">
+      <div class="hero-tag">NISSHO BOKI LEVEL 2 - PART 1</div>
+      <h1>2級 第1問：商業簿記 仕訳問題（本番形式5問）</h1>
+      <div class="stats-bar">
+        <span id="progressText">問題 1 / 5</span>
+        <span>今回の正解: <strong id="sessionScoreText">0</strong> 問</span>
+        <span>復習リスト: <strong id="wrongCount">0</strong> 問</span>
+      </div>
+    </header>
+
+    <div class="select-bar">
+      <label class="check-toggle-label">
+        <input type="checkbox" id="currentCheckMark">
+        <span>この問題にチェックを入れる</span>
+      </label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="togglePickerBtn" class="btn-outline-link" style="cursor:pointer;">☑ チェック選択一覧を開く (<span id="checkedCountText">0</span>)</button>
+        <button type="button" id="startCheckedOnlyBtn" class="btn-outline-link" style="cursor:pointer; border-color:#10b981; color:#065f46;">チェック問題だけ解く</button>
+      </div>
+    </div>
+
+    <section id="pickerPanel" class="picker-panel hidden">
+      <div class="picker-header">
+        <strong>チェックを入れる問題を選択</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="clearAllChecksBtn" class="btn-reset">全チェック解除</button>
+          <button type="button" id="closePickerBtn" class="btn-reset">閉じる ✕</button>
+        </div>
+      </div>
+      <div id="pickerList"></div>
+    </section>
+
+    <main id="quizMain">
+      <section class="question-box">
+        <div class="question-header">
+          <span class="badge" id="categoryBadge">外貨建取引</span>
+          <span class="q-id" id="questionIdText">No.2101</span>
+        </div>
+        <p class="question-text" id="questionText">問題を読み込み中...</p>
+      </section>
+
+      <section class="answer-box">
+        <div class="journal-grid">
+          <div class="journal-side debit-side">
+            <h3>借方（左側）</h3>
+            <div id="debitRows"></div>
+          </div>
+          <div class="journal-side credit-side">
+            <h3>貸方（右側）</h3>
+            <div id="creditRows"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="action-buttons">
+        <button type="button" id="checkBtn" class="btn-primary">解答を判定する</button>
+        <button type="button" id="nextBtn" class="btn-secondary hidden">次の問題へ →</button>
+      </div>
+
+      <section id="resultSection" class="result-box hidden">
+        <div id="judgmentText" class="judgment"></div>
+        <div class="correct-answer-display">
+          <h4>【模範解答】</h4>
+          <div class="correct-grid" id="correctAnswerBox"></div>
+        </div>
+        <div class="explanation-box">
+          <h3>【ポイント解説】</h3>
+          <p id="explanationText" style="white-space:pre-line;"></p>
+        </div>
+      </section>
+    </main>
+
+    <section id="summarySection" class="summary-box hidden">
+      <div class="hero-tag" style="background:#dbeafe; color:#1e40af;">SET COMPLETED</div>
+      <h2>2級 第1問（5問セット）が完了しました！</h2>
+      <div class="summary-score" id="finalScoreText">4 / 5 問正解</div>
+      <div class="summary-rate" id="finalRateText">正答率 80%</div>
+      <p id="summaryMessage" style="color:#475569; margin-bottom:20px;"></p>
+      <div class="summary-actions">
+        <button type="button" id="nextSetBtn" class="btn-primary">次のランダム5問に挑戦 →</button>
+        <button type="button" id="retryWrongBtn" class="btn-review-sm" style="width:auto; padding:12px 22px;">復習リストを解きなおす</button>
+        <a href="boki2.html" class="btn-secondary" style="text-decoration:none; display:inline-block;">2級メニューへ戻る</a>
+      </div>
+    </section>
+
+    <div id="emptySection" class="empty-box hidden">
+      <h2 id="emptyTitle">対象の問題がありません</h2>
+      <p id="emptyDesc">2級メニューから別のコースを選択してください。</p>
+      <a href="boki2.html" class="btn-outline">2級メニューへ戻る</a>
+    </div>
+  </div>
+
+  <script src="boki2_q1_data.js"></script>
+  <script src="boki2_q1.js"></script>
+  <script src="mobile-jump-fix.js"></script>
+  <script src="boki2_q1/manifest.js"></script>
+  <script src="common/random-loader.js"></script>
+  <script src="boki2_q1/boki2_q1.js"></script>
+  <script src="common/mobile-jump-fix.js"></script>
+</body>
+</body>
+</html>

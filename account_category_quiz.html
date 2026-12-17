@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>勘定科目の分類（資産・負債・純資産・収益・費用・その他）特定クイズ</title>
+  <script>
+    (function () {
+      var saved = "all";
+      try {
+        var v = localStorage.getItem("boki_cat_quiz_grade_filter");
+        if (v === "all" || v === "boki3" || v === "boki2") {
+          saved = v;
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-grade-filter", saved);
+    })();
+  </script>
+  <link rel="stylesheet" href="common/style.css">
+  <style>
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+    .cat-hero {
+      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%) !important;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.22) !important;
+    }
+    .quiz-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .quiz-stat-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-sizing: border-box;
+    }
+    .quiz-stat-card:hover {
+      border-color: #6ee7b7;
+      transform: translateY(-1px);
+    }
+    .quiz-stat-card.active-mode {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+    }
+    .quiz-stat-card.active-review {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+    }
+    .quiz-stat-card.active-checked {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+    }
+    .quiz-stat-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .quiz-stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow-x: auto;
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .reset-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .filter-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .filter-panel button {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+      box-shadow: none !important;
+      box-sizing: border-box;
+    }
+    .filter-panel .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto !important;
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      margin: 0 !important;
+    }
+    .filter-panel .seg-btn:hover,
+    .filter-panel .seg-btn:active,
+    .filter-panel .seg-btn:focus {
+      outline: none;
+    }
+    .filter-panel .seg-btn:focus-visible {
+      outline: 2px solid #059669;
+      outline-offset: 2px;
+    }
+    /* 初回描画の1フレーム目から保存済みの選択状態を固定（リロード時の動きを防止） */
+    html[data-grade-filter="all"] .filter-panel .seg-btn[data-grade="all"],
+    html[data-grade-filter="boki3"] .filter-panel .seg-btn[data-grade="boki3"],
+    html[data-grade-filter="boki2"] .filter-panel .seg-btn[data-grade="boki2"],
+    .filter-panel .seg-btn.selected {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+    .filter-panel .btn-reset-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto !important;
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+      margin: 0 !important;
+    }
+    .filter-panel .btn-reset-inline:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+    .filter-panel .btn-reset-inline:active,
+    .filter-panel .btn-reset-inline:focus {
+      outline: none;
+    }
+    .filter-panel .btn-reset-inline:focus-visible {
+      outline: 2px solid #dc2626;
+      outline-offset: 2px;
+    }
+
+    .quiz-main-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .quiz-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .level-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .pill-b3 { background: #dbeafe; color: #1e40af; }
+    .pill-b2 { background: #d1fae5; color: #065f46; }
+
+    .btn-check-toggle {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-check-toggle.checked {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .target-account-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px 16px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 22px;
+      box-sizing: border-box;
+    }
+    .target-kana {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 4px;
+      min-height: 1.25em;
+    }
+    .target-name {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+      min-height: 1.3em;
+    }
+    .target-prompt {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    /* 6枠（資産・負債・純資産・収益・費用・その他）の均等グリッド */
+    .cat-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .choice-btn {
+      padding: 18px 8px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: #34d399;
+      background: #ecfdf5;
+    }
+    .choice-btn.selected {
+      border-color: #059669;
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .choice-btn.correct-ans {
+      border-color: #059669 !important;
+      background: #d1fae5 !important;
+      color: #065f46 !important;
+    }
+    .choice-btn.wrong-ans {
+      border-color: #dc2626 !important;
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+    }
+    .btn-judge {
+      flex: 1;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-next {
+      flex: 1;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .result-feedback {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      display: none;
+    }
+    .result-feedback.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      color: #065f46;
+    }
+    .result-feedback.ng {
+      display: block;
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #991b1b;
+    }
+    .result-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin: 0 0 8px 0;
+    }
+    .result-answer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ans-tag {
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    .result-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #1e293b;
+    }
+
+    @media screen and (max-width: 768px) {
+      .quiz-stats-bar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .filter-panel {
+        flex-wrap: wrap;
+      }
+      .filter-group,
+      .reset-group {
+        flex-wrap: wrap;
+      }
+      .reset-group {
+        margin-left: 0;
+      }
+      .cat-choice-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .target-name {
+        font-size: 1.45rem;
+      }
+      .quiz-main-box {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container home-container">
+    <div class="top-nav">
+      <a href="index.html" class="btn-back-home">← 級選択トップへ戻る</a>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="account_side_quiz.html" class="btn-outline-link">⚖️ 貸方・借方クイズへ切替 →</a>
+        <a href="accounts.html" class="btn-outline-link">📖 一覧ガイド</a>
+      </div>
+    </div>
+
+    <header class="app-header cat-hero">
+      <div class="hero-tag">ACCOUNT CLASSIFICATION DRILL</div>
+      <h1>勘定科目の分類 特定クイズ</h1>
+      <p class="subtitle">表示された勘定科目が「資産・負債・純資産・収益・費用・その他」のどれに属するかを特定します。</p>
+    </header>
+
+    <!-- 学習モード切替ダッシュボード -->
+    <div class="quiz-stats-bar">
+      <div class="quiz-stat-card active-mode" id="modeCardNormal" onclick="setStudyMode('normal')">
+        <span class="quiz-stat-label">🎲 通常ランダム演習</span>
+        <span class="quiz-stat-num" id="statTotalCount">0 科目</span>
+      </div>
+      <div class="quiz-stat-card" id="modeCardReview" onclick="setStudyMode('review')">
+        <span class="quiz-stat-label">🔄 間違えた問題（復習）</span>
+        <span class="quiz-stat-num" id="statWrongCount" style="color:#dc2626;">0 問</span>
+      </div>
+      <div class="quiz-stat-card" id="modeCardChecked" onclick="setStudyMode('checked')">
+        <span class="quiz-stat-label">📌 チェック済み問題</span>
+        <span class="quiz-stat-num" id="statCheckedCount" style="color:#d97706;">0 問</span>
+      </div>
+    </div>
+
+    <!-- 出題範囲の設定＋履歴リセット -->
+    <div class="filter-panel">
+      <div class="filter-group">
+        <span class="filter-title">出題範囲：</span>
+        <button type="button" class="seg-btn" data-grade="all" onclick="setGradeFilter('all')">すべて（3級＋2級）</button>
+        <button type="button" class="seg-btn" data-grade="boki3" onclick="setGradeFilter('boki3')">日商簿記3級のみ</button>
+        <button type="button" class="seg-btn" data-grade="boki2" onclick="setGradeFilter('boki2')">日商簿記2級（限定）のみ</button>
+      </div>
+      <div class="reset-group">
+        <button type="button" class="btn-reset-inline" onclick="resetWrongHistory()">間違い履歴リセット</button>
+        <button type="button" class="btn-reset-inline" onclick="resetCheckedHistory()">チェックを全解除</button>
+      </div>
+    </div>
+
+    <!-- 問題出題エリア -->
+    <div class="quiz-main-box">
+      <div class="quiz-card-top">
+        <span class="level-pill pill-b3" id="qGradeBadge">日商簿記3級</span>
+        <button type="button" class="btn-check-toggle" id="btnCheckToggle" onclick="toggleCurrentCheck()">☆ この科目をチェックする</button>
+      </div>
+
+      <div class="target-account-box">
+        <div class="target-kana" id="qKana"></div>
+        <div class="target-name" id="qName"></div>
+        <div class="target-prompt">この勘定科目の<strong>分類</strong>を選択してください（どの分類にも属さない科目は「その他」）。</div>
+      </div>
+
+      <div class="cat-choice-grid">
+        <button type="button" class="choice-btn" data-cat="資産" onclick="selectCategory('資産', this)">資産</button>
+        <button type="button" class="choice-btn" data-cat="負債" onclick="selectCategory('負債', this)">負債</button>
+        <button type="button" class="choice-btn" data-cat="純資産" onclick="selectCategory('純資産', this)">純資産</button>
+        <button type="button" class="choice-btn" data-cat="収益" onclick="selectCategory('収益', this)">収益</button>
+        <button type="button" class="choice-btn" data-cat="費用" onclick="selectCategory('費用', this)">費用</button>
+        <button type="button" class="choice-btn" data-cat="その他" onclick="selectCategory('その他', this)">その他</button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-judge" id="btnJudge" onclick="judgeAnswer()">回答を判定する</button>
+        <button type="button" class="btn-next" id="btnNext" onclick="nextQuestion()" style="display:none;">次の問題へ（ランダム）→</button>
+      </div>
+
+      <div class="result-feedback" id="resultFeedback">
+        <h3 class="result-title" id="resultTitle">正解！</h3>
+        <div class="result-answer-tags" id="resultTags"></div>
+        <p class="result-desc" id="resultDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNT_QUIZ_DATA = [
+      // --- 日商簿記3級：資産（27科目） ---
+      { id: "b3_a01", grade: "boki3", name: "現金", kana: "げんきん", category: "資産", side: "借方", desc: "紙幣や硬貨のほか、他人振出小切手や郵便為替証書などすぐ換金できる通貨代用証券も含まれます。財産なので「資産」に分類されます。" },
+      { id: "b3_a02", grade: "boki3", name: "小口現金", kana: "こぐちげんきん", category: "資産", side: "借方", desc: "日々の細かな支払いのために担当者へ渡しておく少額の現金です。会社が持つ財産なので「資産」です。" },
+      { id: "b3_a03", grade: "boki3", name: "当座預金", kana: "とうざよきん", category: "資産", side: "借方", desc: "小切手決済用の銀行口座です。預金残高という財産なので「資産」です。" },
+      { id: "b3_a04", grade: "boki3", name: "普通預金", kana: "ふつうよきん", category: "資産", side: "借方", desc: "自由に出し入れできる銀行預金です。財産なので「資産」です。" },
+      { id: "b3_a05", grade: "boki3", name: "定期預金", kana: "ていきよきん", category: "資産", side: "借方", desc: "一定期間預け入れる銀行預金です。財産なので「資産」です。" },
+      { id: "b3_a06", grade: "boki3", name: "受取手形", kana: "うけとりてがた", category: "資産", side: "借方", desc: "売上代金として受け取った約束手形などの満期日に代金を受け取る権利です。債権（権利）なので「資産」です。" },
+      { id: "b3_a07", grade: "boki3", name: "売掛金", kana: "うりかけきん", category: "資産", side: "借方", desc: "商品を売り上げてあとで代金を受け取る権利（ツケ）です。債権なので「資産」です。" },
+      { id: "b3_a08", grade: "boki3", name: "電子記録債権", kana: "でんしきろくさいけん", category: "資産", side: "借方", desc: "電子債権記録機関で管理される代金受取の権利です。債権なので「資産」です。" },
+      { id: "b3_a09", grade: "boki3", name: "クレジット売掛金", kana: "くれじっとうりかけきん", category: "資産", side: "借方", desc: "クレジットカード決済の売上代金をカード会社から受け取る権利です。債権なので「資産」です。" },
+      { id: "b3_a10", grade: "boki3", name: "貸付金", kana: "かしつけきん", category: "資産", side: "借方", desc: "取引先や従業員にお金を貸してあとで返してもらう権利です。債権なので「資産」です。" },
+      { id: "b3_a11", grade: "boki3", name: "手形貸付金", kana: "てがたかしつけきん", category: "資産", side: "借方", desc: "貸付の証拠として約束手形を受け取ったときの返してもらう権利です。債権なので「資産」です。" },
+      { id: "b3_a12", grade: "boki3", name: "未収入金", kana: "みしゅうにゅうきん", category: "資産", side: "借方", desc: "商品売買以外の取引（備品や土地の売却など）でまだ受け取っていない代金です。債権なので「資産」です。" },
+      { id: "b3_a13", grade: "boki3", name: "未収収益", kana: "みしゅうしゅうえき", category: "資産", side: "借方", desc: "すでに期間が過ぎているのに未受領の利息や家賃（未収利息・未収家賃）を受け取る権利です。経過勘定の「資産」です。" },
+      { id: "b3_a14", grade: "boki3", name: "前払金", kana: "まえばらいきん", category: "資産", side: "借方", desc: "商品を仕入れる前に仕入先へ先に支払った手付金・内金です。商品を受け取る権利として「資産」になります。" },
+      { id: "b3_a15", grade: "boki3", name: "前払費用", kana: "まえばらいひよう", category: "資産", side: "借方", desc: "翌期以降のサービスに対して先に支払った保険料や家賃（前払保険料など）です。サービスを受ける権利として「資産」になります。" },
+      { id: "b3_a16", grade: "boki3", name: "立替金", kana: "たてかえきん", category: "資産", side: "借方", desc: "従業員や取引先が払うべきお金を一時的に立て替えてあとで返してもらう権利です。債権なので「資産」です。" },
+      { id: "b3_a17", grade: "boki3", name: "仮払金", kana: "かりばらいきん", category: "資産", side: "借方", desc: "出張旅費の概算払いなど、使途や金額が確定するまで一時的に処理する預け金です。「資産」に分類されます。" },
+      { id: "b3_a18", grade: "boki3", name: "繰越商品", kana: "くりこししょうひん", category: "資産", side: "借方", desc: "決算時に売れ残っている商品の在庫です。次の期へ持ち越す財産なので「資産」です。" },
+      { id: "b3_a19", grade: "boki3", name: "貯蔵品", kana: "ちょぞうひん", category: "資産", side: "借方", desc: "決算時に未使用のまま残っている収入印紙、郵便切手、事務用消耗品です。財産なので「資産」です。" },
+      { id: "b3_a20", grade: "boki3", name: "受取商品券", kana: "うけとりしょうひんけん", category: "資産", side: "借方", desc: "他社発行の商品券を受け取り、あとで発行元に換金してもらえる権利です。「資産」に分類されます。" },
+      { id: "b3_a21", grade: "boki3", name: "差入保証金", kana: "さしいれほしょうきん", category: "資産", side: "借方", desc: "店舗や事務所を借りるときに預けた敷金・保証金で、退去時に返還される権利です。「資産」です。" },
+      { id: "b3_a22", grade: "boki3", name: "建物", kana: "たてもの", category: "資産", side: "借方", desc: "店舗や事務所、倉庫などの有形固定資産です。「資産」に分類されます。" },
+      { id: "b3_a23", grade: "boki3", name: "備品", kana: "びひん", category: "資産", side: "借方", desc: "パソコン、デスク、コピー機など業務で使う有形固定資産です。「資産」に分類されます。" },
+      { id: "b3_a24", grade: "boki3", name: "車両運搬具", kana: "しゃりょううんぱんぐ", category: "資産", side: "借方", desc: "営業車やトラックなどの乗り物です。有形固定資産なので「資産」です。" },
+      { id: "b3_a25", grade: "boki3", name: "土地", kana: "とち", category: "資産", side: "借方", desc: "店舗や駐車場の敷地です。減価償却しない有形固定資産で「資産」です。" },
+      { id: "b3_a26", grade: "boki3", name: "仮払消費税", kana: "かりばらいしょうひぜい", category: "資産", side: "借方", desc: "仕入や経費の支払い時に一時的に預けた消費税です。「資産」のグループに分類されます。" },
+      { id: "b3_a27", grade: "boki3", name: "仮払法人税等", kana: "かりばらいほうじんぜいとう", category: "資産", side: "借方", desc: "中間納付で前払いした法人税等です。前払税金として「資産」に分類されます。" },
+
+      // --- 日商簿記3級：負債（16科目） ---
+      { id: "b3_l01", grade: "boki3", name: "支払手形", kana: "しはらいてがた", category: "負債", side: "貸方", desc: "仕入代金の支払いとして振り出した約束手形などの支払い義務です。債務（義務）なので「負債」です。" },
+      { id: "b3_l02", grade: "boki3", name: "買掛金", kana: "かいかけきん", category: "負債", side: "貸方", desc: "商品を仕入れてあとで代金を支払う義務（ツケ）です。債務なので「負債」です。" },
+      { id: "b3_l03", grade: "boki3", name: "電子記録債務", kana: "でんしきろくさいむ", category: "負債", side: "貸方", desc: "電子債権記録機関で管理される代金支払い義務です。債務なので「負債」です。" },
+      { id: "b3_l04", grade: "boki3", name: "借入金", kana: "かりいれきん", category: "負債", side: "貸方", desc: "銀行などから借りたお金を返済する義務です。債務なので「負債」です。" },
+      { id: "b3_l05", grade: "boki3", name: "手形借入金", kana: "てがたかりいれきん", category: "負債", side: "貸方", desc: "借入の証拠として約束手形を振り出したときの返済義務です。債務なので「負債」です。" },
+      { id: "b3_l06", grade: "boki3", name: "当座借越", kana: "とうざかりこし", category: "負債", side: "貸方", desc: "当座預金の残高を超えて小切手を振り出したときの銀行からの一時的な借入金です。「負債」に分類されます。" },
+      { id: "b3_l07", grade: "boki3", name: "未払金", kana: "みばらいきん", category: "負債", side: "貸方", desc: "商品仕入以外の取引（備品購入など）でまだ支払っていない代金です。債務なので「負債」です。" },
+      { id: "b3_l08", grade: "boki3", name: "未払費用", kana: "みばらいひよう", category: "負債", side: "貸方", desc: "すでにサービスを受けているのに未払いの利息や給料（未払利息・未払給料）の支払い義務です。経過勘定の「負債」です。" },
+      { id: "b3_l09", grade: "boki3", name: "前受金", kana: "まえうけきん", category: "負債", side: "貸方", desc: "商品を渡す前にお客さんから先に受け取った手付金・予約金です。商品を引き渡す義務として「負債」になります。" },
+      { id: "b3_l10", grade: "boki3", name: "前受収益", kana: "まえうけしゅうえき", category: "負債", side: "貸方", desc: "翌期以降の分として先に受け取った家賃や利息（前受家賃など）です。サービスを提供する義務として「負債」になります。" },
+      { id: "b3_l11", grade: "boki3", name: "預り金", kana: "あずかりきん", category: "負債", side: "貸方", desc: "給料から天引きした源泉所得税や社会保険料など、あとで国へ納める預かり金です。「負債」です。" },
+      { id: "b3_l12", grade: "boki3", name: "仮受金", kana: "かりうけきん", category: "負債", side: "貸方", desc: "内容不明の入金があったとき、理由が確定するまで一時的に処理する預かり金です。「負債」に分類されます。" },
+      { id: "b3_l13", grade: "boki3", name: "仮受消費税", kana: "かりうけしょうひぜい", category: "負債", side: "貸方", desc: "売上時にお客さんから一時的に預かった消費税です。「負債」のグループに分類されます。" },
+      { id: "b3_l14", grade: "boki3", name: "未払消費税", kana: "みばらいしょうひぜい", category: "負債", side: "貸方", desc: "決算で確定した税務署へ納付すべき消費税額です。納税義務なので「負債」です。" },
+      { id: "b3_l15", grade: "boki3", name: "未払法人税等", kana: "みばらいほうじんぜいとう", category: "負債", side: "貸方", desc: "決算で確定した法人税・住民税・事業税の未納付額です。納税義務なので「負債」です。" },
+      { id: "b3_l16", grade: "boki3", name: "未払配当金", kana: "みばらいはいとうきん", category: "負債", side: "貸方", desc: "株主総会で決議された配当金のうち、まだ株主へ支払っていない金額です。支払い義務なので「負債」です。" },
+
+      // --- 日商簿記3級：純資産（3科目） ---
+      { id: "b3_e01", grade: "boki3", name: "資本金", kana: "しほんきん", category: "純資産", side: "貸方", desc: "会社設立時や増資時に株主が出資した元手です。返済不要の自己資本なので「純資産」です。" },
+      { id: "b3_e02", grade: "boki3", name: "利益準備金", kana: "りえきじゅんびきん", category: "純資産", side: "貸方", desc: "会社法の規定により配当時に積み立てる法定準備金です。利益の留保分なので「純資産」です。" },
+      { id: "b3_e03", grade: "boki3", name: "繰越利益剰余金", kana: "くりこしりえきじょうよきん", category: "純資産", side: "貸方", desc: "会社がこれまで稼いで社内に蓄積してきた利益です。「純資産」の代表的な科目です。" },
+
+      // --- 日商簿記3級：収益（10科目） ---
+      { id: "b3_r01", grade: "boki3", name: "売上", kana: "うりあげ", category: "収益", side: "貸方", desc: "本業の商品を販売して得た代金です。会社の稼ぎを表す「収益」です。" },
+      { id: "b3_r02", grade: "boki3", name: "受取利息", kana: "うけとりりそく", category: "収益", side: "貸方", desc: "預金や貸付金から受け取る利息です。「収益」に分類されます。" },
+      { id: "b3_r03", grade: "boki3", name: "受取配当金", kana: "うけとりはいとうきん", category: "収益", side: "貸方", desc: "保有している株式から受け取る配当金です。「収益」に分類されます。" },
+      { id: "b3_r04", grade: "boki3", name: "受取手数料", kana: "うけとりてすうりょう", category: "収益", side: "貸方", desc: "仲介などのサービス提供で受け取る手数料です。「収益」に分類されます。" },
+      { id: "b3_r05", grade: "boki3", name: "受取地代", kana: "うけとりちだい", category: "収益", side: "貸方", desc: "土地を貸して受け取るレンタル料です。「収益」に分類されます。" },
+      { id: "b3_r06", grade: "boki3", name: "受取家賃", kana: "うけとりやちん", category: "収益", side: "貸方", desc: "建物や部屋を貸して受け取る家賃収入です。「収益」に分類されます。" },
+      { id: "b3_r07", grade: "boki3", name: "固定資産売却益", kana: "こていしさんばいきゃくえき", category: "収益", side: "貸方", desc: "固定資産を帳簿価額より高く売ったときの儲けです。「収益」に分類されます。" },
+      { id: "b3_r08", grade: "boki3", name: "貸倒引当金戻入", kana: "かしだおれひきあてきんもどしいれ", category: "収益", side: "貸方", desc: "貸倒引当金の残高が過剰だったときに減額して計上する利益です。「収益」に分類されます。" },
+      { id: "b3_r09", grade: "boki3", name: "償却債権取立益", kana: "しょうきゃくさいけんとりたてえき", category: "収益", side: "貸方", desc: "前期以前に貸倒処理した債権をあとで回収できたときの利益です。「収益」に分類されます。" },
+      { id: "b3_r10", grade: "boki3", name: "雑益", kana: "ざつえき", category: "収益", side: "貸方", desc: "他のどの収益科目にも当てはまらない少額の雑収入です。「収益」に分類されます。" },
+
+      // --- 日商簿記3級：費用（22科目） ---
+      { id: "b3_x01", grade: "boki3", name: "仕入", kana: "しいれ", category: "費用", side: "借方", desc: "販売用の商品を仕入れたときの原価です。売上を上げるためのコストなので「費用」です。" },
+      { id: "b3_x02", grade: "boki3", name: "給料", kana: "きゅうりょう", category: "費用", side: "借方", desc: "従業員へ支払う給与・手当です。人件費という「費用」です。" },
+      { id: "b3_x03", grade: "boki3", name: "法定福利費", kana: "ほうていふくりひ", category: "費用", side: "借方", desc: "会社が負担する従業員の健康保険料や厚生年金保険料です。「費用」に分類されます。" },
+      { id: "b3_x04", grade: "boki3", name: "旅費交通費", kana: "りょひこうつうひ", category: "費用", side: "借方", desc: "電車代、タクシー代、出張の宿泊費などです。「費用」に分類されます。" },
+      { id: "b3_x05", grade: "boki3", name: "通信費", kana: "つうしんひ", category: "費用", side: "借方", desc: "電話代、ネット回線料、切手代、送料などです。「費用」に分類されます。" },
+      { id: "b3_x06", grade: "boki3", name: "消耗品費", kana: "しょうもうひんひ", category: "費用", side: "借方", desc: "コピー用紙や文房具などの少額事務用品代です。「費用」に分類されます。" },
+      { id: "b3_x07", grade: "boki3", name: "水道光熱費", kana: "すいどうこうねつひ", category: "費用", side: "借方", desc: "電気代、ガス代、水道代です。「費用」に分類されます。" },
+      { id: "b3_x08", grade: "boki3", name: "支払家賃", kana: "しはらいやちん", category: "費用", side: "借方", desc: "店舗や事務所を借りるための家賃です。「費用」に分類されます。" },
+      { id: "b3_x09", grade: "boki3", name: "支払地代", kana: "しはらいちだい", category: "費用", side: "借方", desc: "駐車場などの土地を借りる賃借料です。「費用」に分類されます。" },
+      { id: "b3_x10", grade: "boki3", name: "保険料", kana: "ほけんりょう", category: "費用", side: "借方", desc: "火災保険や自動車保険の掛け金です。「費用」に分類されます。" },
+      { id: "b3_x11", grade: "boki3", name: "修繕費", kana: "しゅうぜんひ", category: "費用", side: "借方", desc: "建物や備品の修理・維持メンテナンス費用です。「費用」に分類されます。" },
+      { id: "b3_x12", grade: "boki3", name: "広告宣伝費", kana: "こうこくせんでんひ", category: "費用", side: "借方", desc: "チラシやWeb広告などの宣伝費用です。「費用」に分類されます。" },
+      { id: "b3_x13", grade: "boki3", name: "支払手数料", kana: "しはらいてすうりょう", category: "費用", side: "借方", desc: "銀行の振込手数料や仲介手数料です。「費用」に分類されます。" },
+      { id: "b3_x14", grade: "boki3", name: "租税公課", kana: "そぜいこうか", category: "費用", side: "借方", desc: "収入印紙代、固定資産税、自動車税などの税金です。「費用」に分類されます。" },
+      { id: "b3_x15", grade: "boki3", name: "発送費", kana: "はっそうひ", category: "費用", side: "借方", desc: "商品を売り上げたときに当社負担で支払う運賃です。「費用」に分類されます。" },
+      { id: "b3_x16", grade: "boki3", name: "支払利息", kana: "しはらいりそく", category: "費用", side: "借方", desc: "借入金などに対して支払う利息です。「費用」に分類されます。" },
+      { id: "b3_x17", grade: "boki3", name: "雑費", kana: "ざっぴ", category: "費用", side: "借方", desc: "他のどの費用科目にも当てはまらない少額の経費です。「費用」に分類されます。" },
+      { id: "b3_x18", grade: "boki3", name: "貸倒損失", kana: "かしだおれそんしつ", category: "費用", side: "借方", desc: "売掛金や受取手形が回収不能になったときの損失です。「費用」に分類されます。" },
+      { id: "b3_x19", grade: "boki3", name: "貸倒引当金繰入", kana: "かしだおれひきあてきんくりいれ", category: "費用", side: "借方", desc: "決算時に翌期の貸し倒れに備えて貸倒引当金を設定・補充するコストです。「費用」に分類されます。" },
+      { id: "b3_x20", grade: "boki3", name: "減価償却費", kana: "げんかしょうきゃくひ", category: "費用", side: "借方", desc: "固定資産の価値の減少分を1年ずつ費用化する科目です。「費用」に分類されます。" },
+      { id: "b3_x21", grade: "boki3", name: "固定資産売却損", kana: "こていしさんばいきゃくそん", category: "費用", side: "借方", desc: "固定資産を帳簿価額より安く売ったときの損です。「費用」に分類されます。" },
+      { id: "b3_x22", grade: "boki3", name: "法人税、住民税及び事業税", kana: "ほうじんぜいとう", category: "費用", side: "借方", desc: "会社の利益に課せられる税金（法人税等）です。損益計算書では「費用」の区分に入ります。" },
+
+      // --- 日商簿記3級：その他（4科目） ---
+      { id: "b3_o01", grade: "boki3", name: "現金過不足", kana: "げんきんかぶそく", category: "その他", side: "その他", desc: "5要素のいずれにも固定されない「仮勘定」のため「その他」に分類されます。現金の過不足原因がわかるまで一時的に処理する調整用勘定です。" },
+      { id: "b3_o02", grade: "boki3", name: "損益", kana: "そんえき", category: "その他", side: "その他", desc: "5要素のいずれにも属さない「決算専用勘定」のため「その他」に分類されます。決算で収益と費用を集めて当期純利益を計算するときだけに使います。" },
+      { id: "b3_o03", grade: "boki3", name: "貸倒引当金", kana: "かしだおれひきあてきん", category: "その他", side: "貸方", desc: "5要素そのものではなく資産から間接的に差し引く「評価勘定（資産のマイナス）」のため「その他」に分類されます。" },
+      { id: "b3_o04", grade: "boki3", name: "減価償却累計額", kana: "げんかしょうきゃくるいけいがく", category: "その他", side: "貸方", desc: "5要素そのものではなく固定資産の価値の減少額を間接法で表す「評価勘定（資産のマイナス）」のため「その他」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：資産 ---
+      { id: "b2_a01", grade: "boki2", name: "売買目的有価証券", kana: "ばいばいもくてきゆうかしょうけん", category: "資産", side: "借方", desc: "短期的な値上がり益を狙って保有する株式や社債です。金融資産なので「資産」です。" },
+      { id: "b2_a02", grade: "boki2", name: "満期保有目的債券", kana: "まんきほゆうもくてきさいけん", category: "資産", side: "借方", desc: "満期日まで保有する目的で買った国債や社債です。「資産」に分類されます。" },
+      { id: "b2_a03", grade: "boki2", name: "子会社株式", kana: "こがいしゃかぶしき", category: "資産", side: "借方", desc: "経営を支配する目的で持つ子会社の株式です。「資産」に分類されます。" },
+      { id: "b2_a04", grade: "boki2", name: "関連会社株式", kana: "かんれんがいしゃかぶしき", category: "資産", side: "借方", desc: "経営に重要な影響を与える目的で持つ関連会社の株式です。「資産」に分類されます。" },
+      { id: "b2_a05", grade: "boki2", name: "その他有価証券", kana: "そのたゆうかしょうけん", category: "資産", side: "借方", desc: "長期保有や業務提携などの目的で持つ有価証券です。「資産」に分類されます。" },
+      { id: "b2_a06", grade: "boki2", name: "不渡手形", kana: "ふわたりてがた", category: "資産", side: "借方", desc: "満期日に支払いを拒否された手形で、振出人へ償還請求できる権利です。「資産」です。" },
+      { id: "b2_a07", grade: "boki2", name: "建設仮勘定", kana: "けんせつかりかんじょう", category: "資産", side: "借方", desc: "完成前の建物に対して支払った工事代金などを一時集計する科目です。有形固定資産の「資産」に分類されます。" },
+      { id: "b2_a08", grade: "boki2", name: "ソフトウェア", kana: "そふとうぇあ", category: "資産", side: "借方", desc: "業務用プログラムなどの無形固定資産です。「資産」に分類されます。" },
+      { id: "b2_a09", grade: "boki2", name: "のれん", kana: "のれん", category: "資産", side: "借方", desc: "企業買収時に純資産の時価を超えて支払った超過収益力（無形固定資産）です。「資産」に分類されます。" },
+      { id: "b2_a10", grade: "boki2", name: "特許権", kana: "とっきょけん", category: "資産", side: "借方", desc: "発明を独占利用できる無形固定資産です。「資産」に分類されます。" },
+      { id: "b2_a11", grade: "boki2", name: "リース資産", kana: "りーすしさん", category: "資産", side: "借方", desc: "ファイナンス・リース取引で借りた物件を自社資産として計上する科目です。「資産」に分類されます。" },
+      { id: "b2_a12", grade: "boki2", name: "繰延税金資産", kana: "くりのべぜいきんしさん", category: "資産", side: "借方", desc: "税効果会計により将来の税金を前払いしている効果を表す科目です。「資産」に分類されます。" },
+      { id: "b2_a13", grade: "boki2", name: "未着品", kana: "みちゃくひん", category: "資産", side: "借方", desc: "船荷証券を受け取ったがまだ倉庫に到着していない輸送中の商品です。棚卸資産なので「資産」です。" },
+
+      // --- 日商簿記2級（限定科目）：負債 ---
+      { id: "b2_l01", grade: "boki2", name: "社債", kana: "しゃさい", category: "負債", side: "貸方", desc: "投資家から資金を借り入れるために発行する債券（長期の借金）です。返済義務なので「負債」です。" },
+      { id: "b2_l02", grade: "boki2", name: "リース債務", kana: "りーすさいむ", category: "負債", side: "貸方", desc: "ファイナンス・リース取引における今後のリース料支払い義務です。「負債」に分類されます。" },
+      { id: "b2_l03", grade: "boki2", name: "賞与引当金", kana: "しょうよひきあてきん", category: "負債", side: "貸方", desc: "翌期支給するボーナスのうち当期負担分の見積額を計上する負債性引当金です。「負債」に分類されます。" },
+      { id: "b2_l04", grade: "boki2", name: "退職給付引当金", kana: "たいしょくきゅうふひきあてきん", category: "負債", side: "貸方", desc: "従業員の将来の退職金支払いに備えて積み立てる負債性引当金です。「負債」に分類されます。" },
+      { id: "b2_l05", grade: "boki2", name: "修繕引当金", kana: "しゅうぜんひきあてきん", category: "負債", side: "貸方", desc: "数年ごとの定期修繕に備えて当期負担分を積み立てる負債性引当金です。「負債」に分類されます。" },
+      { id: "b2_l06", grade: "boki2", name: "商品保証引当金", kana: "しょうひんほしょうひきあてきん", category: "負債", side: "貸方", desc: "販売製品の無料修理保証に備えて計上する負債性引当金です。「負債」に分類されます。" },
+      { id: "b2_l07", grade: "boki2", name: "契約負債", kana: "けいやくふさい", category: "負債", side: "貸方", desc: "商品やサービスを引き渡す前にお客さんから受け取った対価（前受金）です。「負債」に分類されます。" },
+      { id: "b2_l08", grade: "boki2", name: "繰延税金負債", kana: "くりのべぜいきんふさい", category: "負債", side: "貸方", desc: "税効果会計により将来支払う税金が増える見込み分を計上する科目です。「負債」に分類されます。" },
+      { id: "b2_l09", grade: "boki2", name: "納税充当金", kana: "のうぜいじゅうとうきん", category: "負債", side: "貸方", desc: "決算で確定した法人税等の未払い分（未払法人税等と同じ意味）です。「負債」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：純資産 ---
+      { id: "b2_e01", grade: "boki2", name: "資本準備金", kana: "しほんじゅんびきん", category: "純資産", side: "貸方", desc: "増資時に株主から払い込まれた金額のうち資本金としなかった法定準備金です。「純資産」に分類されます。" },
+      { id: "b2_e02", grade: "boki2", name: "その他資本剰余金", kana: "そのたしほんじょうよきん", category: "純資産", side: "貸方", desc: "減資差益や自己株式処分差益などの資本剰余金です。「純資産」に分類されます。" },
+      { id: "b2_e03", grade: "boki2", name: "別途積立金", kana: "べっとつみたてきん", category: "純資産", side: "貸方", desc: "特定の目的を定めずに利益から自主的に積み立てる任意積立金です。「純資産」に分類されます。" },
+      { id: "b2_e04", grade: "boki2", name: "その他有価証券評価差額金", kana: "そのたゆうかしょうけんひょうかさごくきん", category: "純資産", side: "貸方", desc: "その他有価証券の時価評価差額を直接計上する「純資産」の部の科目です。" },
+      { id: "b2_e05", grade: "boki2", name: "非支配株主持分", kana: "ひしはいかぶぬしもちぶん", category: "純資産", side: "貸方", desc: "連結貸借対照表において、子会社の純資産のうち親会社以外の株主に帰属する部分です。「純資産」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：収益 ---
+      { id: "b2_r01", grade: "boki2", name: "有価証券利息", kana: "ゆうかしょうけんりそく", category: "収益", side: "貸方", desc: "国債や社債を保有することで受け取る利息です。「収益」に分類されます。" },
+      { id: "b2_r02", grade: "boki2", name: "有価証券売却益", kana: "ゆうかしょうけんばいきゃくえき", category: "収益", side: "貸方", desc: "株式や社債を帳簿価額より高く売ったときの利益です。「収益」に分類されます。" },
+      { id: "b2_r03", grade: "boki2", name: "有価証券評価益", kana: "ゆうかしょうけんひょうかえき", category: "収益", side: "貸方", desc: "決算時に売買目的有価証券が値上がりしていたときの評価益です。「収益」に分類されます。" },
+      { id: "b2_r04", grade: "boki2", name: "為替差益", kana: "かわせさえき", category: "収益", side: "貸方", desc: "外貨建取引で為替レートの変動により得をしたときの利益です。「収益」に分類されます。" },
+      { id: "b2_r05", grade: "boki2", name: "保険差益", kana: "ほけんさえき", category: "収益", side: "貸方", desc: "受け取った保険金が焼失した固定資産の帳簿価額を上回ったときの利益です。「収益」に分類されます。" },
+      { id: "b2_r06", grade: "boki2", name: "国庫補助金受贈益", kana: "こっこほじょきんじゅぞうえき", category: "収益", side: "貸方", desc: "国や自治体から補助金を受け取ったときの利益です。「収益」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：費用 ---
+      { id: "b2_x01", grade: "boki2", name: "有価証券売却損", kana: "ゆうかしょうけんばいきゃくそん", category: "費用", side: "借方", desc: "株式や社債を帳簿価額より安く売ったときの損失です。「費用」に分類されます。" },
+      { id: "b2_x02", grade: "boki2", name: "有価証券評価損", kana: "ゆうかしょうけんひょうかそん", category: "費用", side: "借方", desc: "決算時に売買目的有価証券が値下がりしていたときの評価損です。「費用」に分類されます。" },
+      { id: "b2_x03", grade: "boki2", name: "社債利息", kana: "しゃさいりそく", category: "費用", side: "借方", desc: "発行した社債に対して支払う利息や償却原価法の金利調整額です。「費用」に分類されます。" },
+      { id: "b2_x04", grade: "boki2", name: "社債発行費", kana: "しゃさいはっこうひ", category: "費用", side: "借方", desc: "社債を発行する際にかかった手数料や印刷費です。「費用」に分類されます。" },
+      { id: "b2_x05", grade: "boki2", name: "手形売却損", kana: "てがたばいきゃくそん", category: "費用", side: "借方", desc: "受取手形を満期日前に銀行で割り引いたときの割引料（損失）です。「費用」に分類されます。" },
+      { id: "b2_x06", grade: "boki2", name: "為替差損", kana: "かわせさそん", category: "費用", side: "借方", desc: "外貨建取引で為替レートの変動により損をしたときのコストです。「費用」に分類されます。" },
+      { id: "b2_x07", grade: "boki2", name: "賞与引当金繰入", kana: "しょうよひきあてきんくりいれ", category: "費用", side: "借方", desc: "翌期のボーナスに備えて賞与引当金を計上するコストです。「費用」に分類されます。" },
+      { id: "b2_x08", grade: "boki2", name: "退職給付費用", kana: "たいしょくきゅうふひよう", category: "費用", side: "借方", desc: "当期に発生した退職給付債務の増加分などを計上するコストです。「費用」に分類されます。" },
+      { id: "b2_x09", grade: "boki2", name: "のれん償却", kana: "のれんしょうきゃく", category: "費用", side: "借方", desc: "買収時に計上した「のれん」を規則的に費用化する科目です。「費用」に分類されます。" },
+      { id: "b2_x10", grade: "boki2", name: "固定資産圧縮損", kana: "こていしさんあっしゅくそん", category: "費用", side: "借方", desc: "補助金で取得した固定資産の帳簿価額を減額するときに計上する科目です。「費用」に分類されます。" },
+      { id: "b2_x11", grade: "boki2", name: "火災損失", kana: "かさいそんしつ", category: "費用", side: "借方", desc: "火災で資産が焼失したときの損失です。「費用」に分類されます。" },
+      { id: "b2_x12", grade: "boki2", name: "法人税等調整額", kana: "ほうじんぜいとうちょうせいがく", category: "費用", side: "借方", desc: "税効果会計で法人税等の負担額を調整する科目です。損益計算書の税金費用エリアに入るため「費用」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：工業簿記（資産・費用） ---
+      { id: "b2_i01", grade: "boki2", name: "材料", kana: "ざいりょう", category: "資産", side: "借方", desc: "【工業簿記】製品を作るために仕入れた原材料や部品の在庫です。棚卸資産なので「資産」に分類されます。" },
+      { id: "b2_i02", grade: "boki2", name: "賃金・給料", kana: "ちんぎん・きゅうりょう", category: "費用", side: "借方", desc: "【工業簿記】工場の作業員や工場長などに支払う人件費（労務費）を集計する原価科目で「費用」に分類されます。" },
+      { id: "b2_i03", grade: "boki2", name: "経費", kana: "けいひ", category: "費用", side: "借方", desc: "【工業簿記】工場の電気代や機械の減価償却費など、材料費・労務費以外の製造原価を集計する科目で「費用」に分類されます。" },
+      { id: "b2_i04", grade: "boki2", name: "仕掛品", kana: "しかかりひん", category: "資産", side: "借方", desc: "【工業簿記】工場で現在加工中の未完成品の原価です。棚卸資産なので「資産」に分類されます。" },
+      { id: "b2_i05", grade: "boki2", name: "製品", kana: "せいひん", category: "資産", side: "借方", desc: "【工業簿記】工場での加工が完了して倉庫に保管されている完成品です。棚卸資産なので「資産」に分類されます。" },
+      { id: "b2_i06", grade: "boki2", name: "売上原価", kana: "うりあげげんか", category: "費用", side: "借方", desc: "【工業簿記・商業簿記】売れた商品や製品の原価です。売上に対応するコストなので「費用」に分類されます。" },
+
+      // --- 日商簿記2級（限定科目）：その他（5科目） ---
+      { id: "b2_o01", grade: "boki2", name: "未決算", kana: "みけっさん", category: "その他", side: "その他", desc: "5要素のいずれにも固定されない「仮勘定」のため「その他」に分類されます。火災などで保険金の支払額が確定するまで一時的に集計する勘定です。" },
+      { id: "b2_o02", grade: "boki2", name: "割引手形・裏書手形", kana: "わりびきてがた・うらがきてがた", category: "その他", side: "貸方", desc: "5要素そのものではなく偶発債務（買い戻し義務）を表す「評価勘定・対照勘定」のため「その他」に分類されます。" },
+      { id: "b2_o03", grade: "boki2", name: "製造間接費", kana: "せいぞうかんせつひ", category: "その他", side: "その他", desc: "5要素のいずれかに最終表示される科目ではなく、工場の共通原価を集めて各製品へ配賦する「集合勘定（中継勘定）」のため「その他」に分類されます。" },
+      { id: "b2_o04", grade: "boki2", name: "原価差異", kana: "げんかさい", category: "その他", side: "その他", desc: "5要素のいずれにも固定されない「差異調整勘定」のため「その他」に分類されます。予定原価と実際原価のズレを集計し、期末に売上原価などへ調整します。" },
+      { id: "b2_o05", grade: "boki2", name: "本社・工場", kana: "ほんしゃ・こうじょう", category: "その他", side: "その他", desc: "5要素のいずれにも属さない「内部照合勘定」のため「その他」に分類されます。工場会計を独立させた際の本社と工場のやり取りを記録します。" }
+    ];
+
+    const STORAGE_WRONG_KEY = "boki_cat_quiz_wrong_ids";
+    const STORAGE_CHECKED_KEY = "boki_cat_quiz_checked_ids";
+    const STORAGE_GRADE_KEY = "boki_cat_quiz_grade_filter";
+
+    let studyMode = "normal";
+    let gradeFilter = "all";
+    let currentQuestion = null;
+    let lastQuestionId = null;
+    let selectedCat = null;
+    let isJudged = false;
+
+    function getStoredArray(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStoredArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function getSavedGrade() {
+      var attr = document.documentElement.getAttribute("data-grade-filter");
+      if (attr === "all" || attr === "boki3" || attr === "boki2") {
+        return attr;
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_GRADE_KEY);
+        if (saved === "all" || saved === "boki3" || saved === "boki2") {
+          return saved;
+        }
+      } catch (e) {}
+      return "all";
+    }
+
+    function saveGrade(grade) {
+      try {
+        localStorage.setItem(STORAGE_GRADE_KEY, grade);
+      } catch (e) {}
+    }
+
+    function applyGradeButtonUI(grade) {
+      document.documentElement.setAttribute("data-grade-filter", grade);
+      document.querySelectorAll("[data-grade]").forEach(function (b) {
+        b.classList.toggle("selected", b.getAttribute("data-grade") === grade);
+      });
+    }
+
+    function updateDashboardCounts() {
+      const wrongIds = getStoredArray(STORAGE_WRONG_KEY);
+      const checkedIds = getStoredArray(STORAGE_CHECKED_KEY);
+      const filteredPool = ACCOUNT_QUIZ_DATA.filter(function (q) {
+        return gradeFilter === "all" || q.grade === gradeFilter;
+      });
+
+      document.getElementById("statTotalCount").textContent = filteredPool.length + " 科目";
+      document.getElementById("statWrongCount").textContent = wrongIds.length + " 問";
+      document.getElementById("statCheckedCount").textContent = checkedIds.length + " 問";
+    }
+
+    function setStudyMode(mode) {
+      const wrongIds = getStoredArray(STORAGE_WRONG_KEY);
+      const checkedIds = getStoredArray(STORAGE_CHECKED_KEY);
+
+      if (mode === "review" && wrongIds.length === 0) {
+        alert("現在、間違えた問題（復習リスト）は0問です！");
+        return;
+      }
+      if (mode === "checked" && checkedIds.length === 0) {
+        alert("現在、チェック済みの問題は0問です！");
+        return;
+      }
+
+      studyMode = mode;
+      document.getElementById("modeCardNormal").className = "quiz-stat-card" + (mode === "normal" ? " active-mode" : "");
+      document.getElementById("modeCardReview").className = "quiz-stat-card" + (mode === "review" ? " active-review" : "");
+      document.getElementById("modeCardChecked").className = "quiz-stat-card" + (mode === "checked" ? " active-checked" : "");
+
+      nextQuestion();
+    }
+
+    function setGradeFilter(grade) {
+      if (gradeFilter === grade) return;
+      gradeFilter = grade;
+      saveGrade(grade);
+      applyGradeButtonUI(grade);
+      updateDashboardCounts();
+      nextQuestion();
+    }
+
+    function resetChoiceStyles() {
+      selectedCat = null;
+      isJudged = false;
+
+      document.querySelectorAll(".choice-btn").forEach(function (btn) {
+        btn.classList.remove("selected", "correct-ans", "wrong-ans");
+        btn.disabled = false;
+      });
+
+      document.getElementById("btnJudge").style.display = "block";
+      document.getElementById("btnNext").style.display = "none";
+      const fb = document.getElementById("resultFeedback");
+      fb.className = "result-feedback";
+      fb.style.display = "none";
+    }
+
+    function selectCategory(cat, btnEl) {
+      if (isJudged) return;
+      selectedCat = cat;
+      document.querySelectorAll("[data-cat]").forEach(function (b) {
+        b.classList.remove("selected");
+      });
+      btnEl.classList.add("selected");
+    }
+
+    function updateCheckButtonUI() {
+      if (!currentQuestion) return;
+      const checkedIds = getStoredArray(STORAGE_CHECKED_KEY);
+      const isChecked = checkedIds.includes(currentQuestion.id);
+      const btn = document.getElementById("btnCheckToggle");
+      if (isChecked) {
+        btn.classList.add("checked");
+        btn.textContent = "★ チェック済み（解除する）";
+      } else {
+        btn.classList.remove("checked");
+        btn.textContent = "☆ この科目をチェックする";
+      }
+    }
+
+    function toggleCurrentCheck() {
+      if (!currentQuestion) return;
+      let checkedIds = getStoredArray(STORAGE_CHECKED_KEY);
+      if (checkedIds.includes(currentQuestion.id)) {
+        checkedIds = checkedIds.filter(function (id) { return id !== currentQuestion.id; });
+      } else {
+        checkedIds.push(currentQuestion.id);
+      }
+      saveStoredArray(STORAGE_CHECKED_KEY, checkedIds);
+      updateCheckButtonUI();
+      updateDashboardCounts();
+    }
+
+    function nextQuestion() {
+      let candidates = [];
+
+      if (studyMode === "review") {
+        const wrongIds = getStoredArray(STORAGE_WRONG_KEY);
+        candidates = ACCOUNT_QUIZ_DATA.filter(function (q) { return wrongIds.includes(q.id); });
+        if (candidates.length === 0) {
+          alert("復習リストの問題をすべてクリアしました！通常モードに戻ります。");
+          setStudyMode("normal");
+          return;
+        }
+      } else if (studyMode === "checked") {
+        const checkedIds = getStoredArray(STORAGE_CHECKED_KEY);
+        candidates = ACCOUNT_QUIZ_DATA.filter(function (q) { return checkedIds.includes(q.id); });
+        if (candidates.length === 0) {
+          alert("チェック済みの問題がありません。通常モードに戻ります。");
+          setStudyMode("normal");
+          return;
+        }
+      } else {
+        candidates = ACCOUNT_QUIZ_DATA.filter(function (q) {
+          return gradeFilter === "all" || q.grade === gradeFilter;
+        });
+      }
+
+      let pool = candidates;
+      if (candidates.length > 1 && lastQuestionId) {
+        pool = candidates.filter(function (q) { return q.id !== lastQuestionId; });
+      }
+
+      const randIndex = Math.floor(Math.random() * pool.length);
+      currentQuestion = pool[randIndex];
+      lastQuestionId = currentQuestion.id;
+
+      const badge = document.getElementById("qGradeBadge");
+      if (currentQuestion.grade === "boki3") {
+        badge.className = "level-pill pill-b3";
+        badge.textContent = "日商簿記3級";
+      } else {
+        badge.className = "level-pill pill-b2";
+        badge.textContent = "日商簿記2級（限定科目）";
+      }
+
+      document.getElementById("qKana").textContent = currentQuestion.kana;
+      document.getElementById("qName").textContent = currentQuestion.name;
+
+      resetChoiceStyles();
+      updateCheckButtonUI();
+    }
+
+    function judgeAnswer() {
+      if (isJudged || !currentQuestion) return;
+
+      if (!selectedCat) {
+        alert("「資産・負債・純資産・収益・費用・その他」のいずれかを選択してください。");
+        return;
+      }
+
+      isJudged = true;
+      const isCorrect = (selectedCat === currentQuestion.category);
+
+      document.querySelectorAll(".choice-btn").forEach(function (btn) {
+        btn.disabled = true;
+      });
+
+      const correctBtn = document.querySelector('[data-cat="' + currentQuestion.category + '"]');
+      if (correctBtn) correctBtn.classList.add("correct-ans");
+      if (!isCorrect) {
+        const wrongBtn = document.querySelector('[data-cat="' + selectedCat + '"]');
+        if (wrongBtn) wrongBtn.classList.add("wrong-ans");
+      }
+
+      let wrongIds = getStoredArray(STORAGE_WRONG_KEY);
+      let statusNote = "";
+      if (isCorrect) {
+        if (wrongIds.includes(currentQuestion.id)) {
+          wrongIds = wrongIds.filter(function (id) { return id !== currentQuestion.id; });
+          saveStoredArray(STORAGE_WRONG_KEY, wrongIds);
+          statusNote = "（※復習リストから解除されました！）";
+        }
+      } else {
+        if (!wrongIds.includes(currentQuestion.id)) {
+          wrongIds.push(currentQuestion.id);
+          saveStoredArray(STORAGE_WRONG_KEY, wrongIds);
+        }
+        statusNote = "（※復習リストに保存しました）";
+      }
+
+      updateDashboardCounts();
+
+      const fb = document.getElementById("resultFeedback");
+      fb.className = "result-feedback " + (isCorrect ? "ok" : "ng");
+      fb.style.display = "block";
+      document.getElementById("resultTitle").textContent = (isCorrect ? "⭕ 正解！" : "❌ 不正解…") + " " + statusNote;
+
+      const sideText = currentQuestion.side === "その他"
+        ? "その他（状況により借方・貸方どちらも発生）"
+        : currentQuestion.side + "（" + (currentQuestion.side === "借方" ? "左側" : "右側") + "）";
+
+      document.getElementById("resultTags").innerHTML =
+        '<span class="ans-tag">正解の分類：' + currentQuestion.category + '</span>' +
+        '<span class="ans-tag">参考定位置：' + sideText + '</span>';
+      document.getElementById("resultDesc").textContent = currentQuestion.desc;
+
+      document.getElementById("btnJudge").style.display = "none";
+      document.getElementById("btnNext").style.display = "block";
+    }
+
+    function resetWrongHistory() {
+      if (!confirm("分類クイズの「間違えた問題（復習リスト）」をすべてリセットしますか？")) return;
+      localStorage.removeItem(STORAGE_WRONG_KEY);
+      updateDashboardCounts();
+      if (studyMode === "review") setStudyMode("normal");
+    }
+
+    function resetCheckedHistory() {
+      if (!confirm("分類クイズの「チェック済み問題」をすべて解除しますか？")) return;
+      localStorage.removeItem(STORAGE_CHECKED_KEY);
+      updateDashboardCounts();
+      updateCheckButtonUI();
+      if (studyMode === "checked") setStudyMode("normal");
+    }
+
+    gradeFilter = getSavedGrade();
+    applyGradeButtonUI(gradeFilter);
+    updateDashboardCounts();
+    nextQuestion();
+  </script>
+  <script src="common/mobile-jump-fix.js"></script>
+</body>
+</html>

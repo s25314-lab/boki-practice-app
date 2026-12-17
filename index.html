@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日商簿記3級・2級 総合演習サイト</title>
+  <link rel="stylesheet" href="common/style.css">
+  <style>
+    .grade-portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+    .grade-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      border-top: 6px solid #2563eb;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .grade-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14);
+    }
+    .grade-card.grade-2 {
+      border-top-color: #10b981;
+    }
+    .grade-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      background: #d1fae5;
+      color: #047857;
+    }
+    .grade-card.grade-2 .grade-tag {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .grade-card h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .grade-card p {
+      font-size: 0.94rem;
+      color: #475569;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .grade-spec-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 22px 0;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+    .grade-spec-list li {
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .grade-spec-list li:last-child {
+      border-bottom: none;
+    }
+    .grade-cta {
+      display: block;
+      text-align: center;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    }
+    .grade-card.grade-2 .grade-cta {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    }
+  </style>
+</head>
+<body>
+  <div class="container home-container">
+    <header class="app-header">
+      <div class="hero-tag">NISSHO BOKI EXAM TRAINING PORTAL</div>
+      <h1>日商簿記 総合演習サイト（3級・2級対応）</h1>
+      <p class="subtitle">ネット試験（CBT）・統一試験の本番形式に対応。学習したい級を選択してください。</p>
+    </header>
+
+    <main>
+      <div class="grade-portal-grid">
+        <!-- 日商簿記3級 -->
+        <a href="boki3.html" class="grade-card grade-3">
+          <div>
+            <span class="grade-tag">基礎〜実践・商業簿記</span>
+            <h2>日商簿記 3級 演習コース</h2>
+            <p>第1問（仕訳）から第2問（帳簿・勘定記入）、第3問（精算表・財務諸表作成）まで全網羅した演習コースです。</p>
+            <ul class="grade-spec-list">
+              <li>・第1問：仕訳問題（初級・中級・上級 ランダム10問セット）</li>
+              <li>・第2問：商品有高帳・補助元帳・試算表・伝票会計</li>
+              <li>・第3問：8桁精算表・損益計算書・貸借対照表の全体作成</li>
+            </ul>
+          </div>
+          <span class="grade-cta">日商簿記3級の演習へ進む →</span>
+        </a>
+
+        <!-- 日商簿記2級 -->
+        <a href="boki2.html" class="grade-card grade-2">
+          <div>
+            <span class="grade-tag">商業簿記 ＋ 工業簿記（全5問構成）</span>
+            <h2>日商簿記 2級 演習コース</h2>
+            <p>本試験と同じ第1問〜第5問の5部構成。連結会計・税効果・外貨建取引から工業簿記・CVP分析まで完全対応。</p>
+            <ul class="grade-spec-list">
+              <li>・第1問（商業仕訳）・第2問（連結精算表・株主資本・銀行勘定）</li>
+              <li>・第3問（本支店合併・製造業P/L・B/S・精算表）</li>
+              <li>・第4問（工業簿記仕訳・標準原価）・第5問（総合・直接原価・CVP）</li>
+            </ul>
+          </div>
+          <span class="grade-cta">日商簿記2級の演習へ進む →</span>
+        </a>
+      </div>
+
+<!-- 勘定科目マスターボックス（サイトの利用についてのボックスの上に配置） -->
+    <section style="margin: 24px 0;">
+      <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 2px solid #93c5fd; border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);">
+        <div style="display: inline-block; background: #2563eb; color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;">ACCOUNT TITLES &amp; DRILLS</div>
+        <h2 style="margin: 0 0 8px 0; font-size: 1.22rem; color: #0f172a;">📖 勘定科目マスター（3級・2級対応）</h2>
+        <p style="margin: 0 0 16px 0; font-size: 0.92rem; color: #475569; line-height: 1.6;">
+          試験に出る全勘定科目の解説一覧と、ランダム出題で苦手克服できる2種類の専用クイズです。
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <a href="accounts.html" style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; color: #1e40af; font-weight: 700; font-size: 0.94rem; padding: 14px 16px; border-radius: 12px; border: 2px solid #bfdbfe; text-decoration: none; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.06); transition: transform 0.15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <span>📖 勘定科目一覧・解説</span>
+            <span>→</span>
+          </a>
+
+          <a href="account_side_quiz.html" style="display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); color: #ffffff; font-weight: 700; font-size: 0.94rem; padding: 14px 16px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22); transition: transform 0.15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <span>⚖️ 貸方・借方 特定クイズ</span>
+            <span>→</span>
+          </a>
+
+         <a href="account_category_quiz.html" style="display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; font-weight: 700; font-size: 0.94rem; padding: 14px 16px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22); transition: transform 0.15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <span>🗂️ 分類 特定クイズ</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    
+
+      <!-- サイトの利用について -->
+      <footer class="site-terms-box">
+        <h2>サイトの利用について</h2>
+        <div class="terms-item">
+          <h3>1. サイトの目的</h3>
+          <p>本サイトは、簿記の学習および資格試験対策を目的として個人が作成・運営する非公式の学習用サイトです。</p>
+        </div>
+        <div class="terms-item">
+          <h3>2. 公式機関との関係</h3>
+          <p>本サイトは、日本商工会議所および各地商工会議所、その他の教育機関・教材出版社とは一切関係ありません。公式に提供・監修された教材ではありません。</p>
+        </div>
+        <div class="terms-item">
+          <h3>3. 問題・解説について</h3>
+          <p>本サイトに掲載している問題および解説は、AIを活用して作成・編集したオリジナルの学習用コンテンツです。特定の公式問題や市販教材の転載を目的としたものではありません。</p>
+        </div>
+        <div class="terms-item">
+          <h3>4. 正確性について</h3>
+          <p>掲載内容については確認を行っていますが、問題・解答・解説の正確性や完全性を保証するものではありません。実際の試験における出題内容や採点基準と異なる場合があります。</p>
+        </div>
+        <div class="terms-item">
+          <h3>5. 利用上の注意</h3>
+          <p>本サイトの内容を学習目的で利用することができます。ただし、第三者が権利を有するコンテンツについては、各権利者の許諾や利用条件に従ってください。</p>
+        </div>
+      </footer>
+    </main>
+  </div>
+  
+</body>
+</html>

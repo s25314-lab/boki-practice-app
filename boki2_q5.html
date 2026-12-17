@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日商簿記2級 第5問（総合原価計算・直接原価・CVP分析）</title>
+  <link rel="stylesheet" href="common/style.css">
+  <style>
+    .q2-controls {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    }
+    .q2-filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q2-select {
+      padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 700; color: #0f172a; background: #f8fafc;
+    }
+    .check-toggle-label {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 8px; border: 1.5px solid #fde68a; background: #fffbeb;
+      color: #92400e; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .check-toggle-label input { width: 17px; height: 17px; accent-color: #d97706; }
+  </style>
+</head>
+<body>
+  <div class="container q3-container">
+    <div class="top-nav">
+      <a href="boki2.html" class="btn-back-home">← 2級メニューへ戻る</a>
+      <span class="current-mode-badge" id="b2q5ModeBadge" style="background:#ffedd5; color:#9a3412;">2級 第5問 ランダム出題モード</span>
+    </div>
+
+    <header class="app-header" style="background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);">
+      <div class="hero-tag">NISSHO BOKI LEVEL 2 - PART 5</div>
+      <h1>2級 第5問：総合原価計算・標準原価・直接原価・CVP分析</h1>
+      <div class="stats-bar">
+        <span id="b2q5ProgressText">問題 1 / 3</span>
+        <span>復習リスト: <strong id="b2q5WrongCount">0</strong> 問</span>
+        <span>チェック済み: <strong id="b2q5CheckedCount">0</strong> 問</span>
+      </div>
+    </header>
+
+    <div class="q2-controls">
+      <div class="q2-filter-group">
+        <select id="b2q5CategoryFilter" class="q2-select">
+          <option value="all">すべての出題形式</option>
+        </select>
+        <select id="b2q5QuestionSelect" class="q2-select"></select>
+        <button type="button" id="b2q5ShuffleBtn" class="btn-outline-link" style="cursor:pointer; border-color:#ea580c; color:#9a3412;">🔀 順番をシャッフル</button>
+      </div>
+      <div class="q2-filter-group">
+        <label class="check-toggle-label">
+          <input type="checkbox" id="b2q5CheckMark">
+          <span>📌 この問題にチェックを入れる</span>
+        </label>
+        <button type="button" id="b2q5ToggleCheckedBtn" class="btn-outline-link" style="cursor:pointer; border-color:#f59e0b; color:#92400e;">チェック問題だけ解く</button>
+      </div>
+    </div>
+
+    <div id="b2q5EmptySection" class="empty-box hidden">
+      <h2>対象の問題がありません</h2>
+      <p style="margin-bottom:16px;">別の出題形式を選択するか、全問題表示に戻してください。</p>
+      <button type="button" id="b2q5ShowAllBtn" class="btn-primary" style="background:#ea580c;">すべての問題を表示する</button>
+    </div>
+
+    <main id="b2q5Main">
+      <section class="question-box">
+        <div class="question-header">
+          <span class="badge" id="b2q5CategoryBadge" style="background:#ea580c;">総合原価計算</span>
+          <span class="q-id" id="b2q5IdText">No.2501</span>
+        </div>
+        <p class="question-text" id="b2q5PromptText"></p>
+        <div id="b2q5MaterialsArea"></div>
+      </section>
+
+      <section class="answer-box">
+        <div id="q2TableArea"></div>
+      </section>
+
+      <div class="action-buttons">
+        <button type="button" id="b2q5CheckBtn" class="btn-primary" style="background:#ea580c;">全枠を採点する</button>
+        <button type="button" id="b2q5NextBtn" class="btn-secondary hidden">次の問題へ →</button>
+      </div>
+
+      <section id="b2q5ResultSection" class="result-box hidden">
+        <div id="b2q5JudgmentText" class="judgment"></div>
+        <div class="explanation-box">
+          <h3>【計算プロセス・ポイント解説】</h3>
+          <p id="b2q5ExplanationText" style="white-space: pre-line;"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="boki2_q5.js"></script>
+  <script src="mobile-jump-fix.js"></script>
+  <script src="boki2_q5/manifest.js"></script>
+  <script src="boki2_q5/boki2_q5.js"></script>
+  <script src="common/random-loader.js"></script>
+  <script src="common/mobile-jump-fix.js"></script>
+</body>
+</body>
+</html>
